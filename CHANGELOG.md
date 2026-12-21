@@ -1,0 +1,68 @@
+# Changelog
+
+All changes to dev-standards. Each version lists the files that changed, so `UPGRADE.md` knows what to update in projects.
+
+## [1.3.1] - 2026-12-18
+
+### Changed
+
+- rewrote the README: quick start with the setup prompt near the top, what a project gets, a workflow diagram, the rules at a glance, languages and tools
+- files: `README.md`
+
+## [1.3.0] - 2026-12-18
+
+### Added
+
+- Rust language notes: stable rustfmt with same-line braces as an exception (like Go), workspace lints, clippy with `-D warnings`, cargo-audit
+- files: `languages/rust.md` (new), `languages/generic.md`
+
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- project documents modelled on Catalysta: `docs/SPEC.md` (requirements and acceptance criteria with IDs), `docs/DECISIONS.md`
+  (`D-` entries and decision records), `docs/KNOWN_ISSUES.md` (`K-` entries), `docs/HANDOFF.md` (rewritten each session)
+- end-of-session steps: sprint checkpoint row, handoff, decisions and known issues
+- Definition of Ready, spec references on backlog items, and a Deferred table on the board
+- sprint plans with plan decisions for the user, traceability, "not in this sprint", evidence of done, verification commands,
+  a checkpoint table and retro improvement actions
+- agent rules: record assumptions as decisions, follow the spec, never fake completion, report checks that could not run, keep history
+- `ci` commit type
+- optional commit scope: `feat(auth): login page`
+- migration rules for specs, decisions logs, known issues, project context files and combined scrum documents
+- files: `templates/SPEC.template.md`, `templates/DECISIONS.template.md`, `templates/KNOWN_ISSUES.template.md`,
+  `templates/HANDOFF.template.md` (all new), `templates/LESSONS.template.md`, `scrum/SPRINT.template.md`, `scrum/BACKLOG.template.md`,
+  `scrum/KANBAN.template.md`, `templates/hooks/commit-msg`, `AGENTS.template.md` (FIXED sections: session-start, agent-rules, scrum, git, docs),
+  `BOOTSTRAP.md`, `MIGRATE.md`, `README.md`
+
+### Changed
+
+- sprint branches are named `sprint/NN-<summary>` (for example `sprint/07-login-and-accounts`)
+- backlog items are estimated in story points (1, 2, 3, 5, 8, 13) instead of S/M/L, and sprints are planned to a points capacity
+
+### Removed
+
+- `templates/decisions.template.md`, replaced by `templates/DECISIONS.template.md`
+
+## [1.1.0] - 2026-12-18
+
+### Added
+
+- Kanban board as the single record of item status, with Proposed, Ready, Sprint planned, In progress, Blocked, Verify, Done and Dropped tables
+- conversion of existing planning files (boards, backlogs, roadmaps, sprint notes) during migration, keeping their IDs
+- pre-release versions such as `1.0.0-rc.2`
+- "Needs your verification" section in the PR template, for checks only the user can do
+- files: `scrum/KANBAN.template.md` (new), `scrum/BACKLOG.template.md`, `scrum/SPRINT.template.md`, `templates/pull_request_template.md`,
+  `AGENTS.template.md` (FIXED sections: session-start, scrum, versioning, pull-requests), `BOOTSTRAP.md`, `MIGRATE.md`, `README.md`
+
+### Changed
+
+- item status moved out of `BACKLOG.md` and onto `KANBAN.md`
+- the migration sprint takes the next free sprint number instead of always being sprint 01
+
+## [1.0.0] - 2026-12-18
+
+### Added
+
+- first version of the standards
+- files: everything

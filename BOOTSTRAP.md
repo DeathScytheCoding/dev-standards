@@ -1,0 +1,128 @@
+# BOOTSTRAP — set up a new project
+
+Use this for a project with no code yet. If the project already has source code, stop and use `MIGRATE.md` instead.
+
+In these steps, `<standards>` means the temporary folder you cloned dev-standards into, and "the project" means the
+folder you were started in. Never write anything into `<standards>`.
+
+## 1. Check where you are
+
+1. Read `<standards>/VERSION`. This is the standards version you are applying.
+2. List the project folder. If it contains source code (anything beyond a README, a license or empty folders), stop and use `MIGRATE.md`.
+3. If the project is not a git repository yet, note that; you will create it in step 4.
+
+## 2. Ask the user
+
+Ask everything in one message, and wait for the answers:
+
+1. Project name.
+2. One-line description of what it is, and who will use it.
+3. What it should not do, or what is out of scope for now.
+4. Languages, frameworks and platforms (for example: PHP 8.3 with Laravel; Python 3.12 command-line tool).
+5. GitHub repository URL, if one exists already. If not, ask whether they want you to create one, and whether it is public or private.
+6. Their first ideas for the project, as rough as they like.
+
+Do not ask about anything you can decide from this file or the language notes.
+
+## 3. Read the language notes
+
+For each language the user named, read `<standards>/languages/<language>.md`.
+For any language with no file there, read `<standards>/languages/generic.md` and follow its steps for an unlisted language.
+
+## 4. Create the repository
+
+1. If there is no git repository: `git init -b main`.
+2. If the default branch is not `main`, rename it: `git branch -m main`.
+3. If the user gave a GitHub URL, add it as `origin`. If they asked you to create a repository, create it now
+   (for example with `gh repo create`) with the visibility they chose. If you cannot, give them the command to run.
+
+## 5. Create the files
+
+Create every file below. Replace every `{{PLACEHOLDER}}`; none may remain anywhere in the project when you finish.
+
+| Project file | Made from |
+| --- | --- |
+| `AGENTS.md` | `<standards>/AGENTS.template.md` (see the rules below) |
+| `README.md` | `<standards>/templates/README.template.md` |
+| `CHANGELOG.md` | `<standards>/templates/CHANGELOG.template.md` |
+| `docs/SPEC.md` | `<standards>/templates/SPEC.template.md` (see the rules below) |
+| `docs/DECISIONS.md` | `<standards>/templates/DECISIONS.template.md` |
+| `docs/KNOWN_ISSUES.md` | `<standards>/templates/KNOWN_ISSUES.template.md` |
+| `docs/LESSONS.md` | `<standards>/templates/LESSONS.template.md` |
+| `docs/HANDOFF.md` | `<standards>/templates/HANDOFF.template.md`, filled for this first session |
+| `docs/scrum/IDEAS.md` | `<standards>/scrum/IDEAS.template.md`, with the user's ideas from step 2 added |
+| `docs/scrum/BACKLOG.md` | `<standards>/scrum/BACKLOG.template.md` |
+| `docs/scrum/KANBAN.md` | `<standards>/scrum/KANBAN.template.md` |
+| `docs/scrum/SPRINT_TEMPLATE.md` | `<standards>/scrum/SPRINT.template.md`, copied unchanged |
+| `docs/scrum/sprints/.gitkeep` | empty file |
+| `.github/pull_request_template.md` | `<standards>/templates/pull_request_template.md`, copied unchanged |
+| `.editorconfig` | `<standards>/templates/editorconfig`, plus any lines the language notes add |
+| `.gitattributes` | `<standards>/templates/gitattributes` |
+| `.githooks/commit-msg` | `<standards>/templates/hooks/commit-msg`, copied unchanged, made executable |
+| `.gitignore` | the usual ignores for the languages, plus `.env`, `.env.*` and `!.env.example` |
+| Formatter, linter and test configs | the config blocks in each language note |
+| Version file | wherever the language note says the version lives, set to `0.0.0` |
+
+Rules for `AGENTS.md`:
+
+- Copy every `FIXED` section exactly, character for character, including its `BEGIN` and `END` marker comments.
+- Fill every `FILL` section for this project and keep its markers.
+- In the `language-style` section, paste the "Rules for AGENTS.md" part of each language note you read, one `###` heading per language.
+- Set `{{STANDARDS_VERSION}}` to the contents of `<standards>/VERSION`.
+- Fill the commands table with real commands that work in this project. Write `none` only if a task truly does not apply.
+- Do not create a `CLAUDE.md`. If any agent tool asks to create one, decline: Claude Code only reads `AGENTS.md` when there is no `CLAUDE.md`.
+
+Rules for `docs/SPEC.md`:
+
+- Write the objective, users and non-goals from the answers in step 2.
+- Turn the user's ideas into requirements with IDs (`F-1`, `NF-1`) and at least one acceptance criterion each (`AC-1`).
+  Mark anything clearly for later as **[LATER]**. Keep it as short as the project is small.
+- Add decision `D-001`, "Initial specification", Author `Agent`, Status `Proposed`. It becomes `Accepted` when the user approves the first backlog.
+
+Then:
+
+1. Install the formatter, linter and test framework from the language notes as project development dependencies.
+2. Add one small passing test so the test command has something to run.
+3. Turn on the commit hook: `git config core.hooksPath .githooks`.
+
+## 6. Check the setup
+
+All of these must pass before you commit:
+
+1. The install, format, lint and test commands from `AGENTS.md` all run without errors.
+2. `grep -rn "{{" .` (excluding dependency folders) finds no leftover placeholders.
+3. The hook rejects a bad message and accepts a good one:
+
+   ```
+   printf 'bad message\n' > /tmp/msg-bad && .githooks/commit-msg /tmp/msg-bad      # must fail
+   printf 'chore: project setup\n\n- added test file\n' > /tmp/msg-good && .githooks/commit-msg /tmp/msg-good   # must pass
+   ```
+
+## 7. First commit
+
+This is the only commit ever made directly on `main`.
+
+```
+chore: project setup
+
+- added AGENTS.md from dev-standards v<version>
+- added formatter, linter and test setup
+- added scrum, changelog and lessons docs
+- added commit message hook
+```
+
+Adjust the bullets to what you actually added. Push `main` if there is a remote.
+
+## 8. Build the first backlog
+
+Follow "Scrum process → 1. Backlog" in the new `AGENTS.md` using the ideas in `docs/scrum/IDEAS.md`,
+adding each item to Proposed on `docs/scrum/KANBAN.md` with its spec references.
+Show the user the spec and the backlog together for approval.
+There is no sprint branch yet, so do not commit the backlog now: it is committed with the sprint 01 plan.
+
+When the user approves the backlog, follow "Scrum process → 2. Sprint planning" for sprint 01.
+
+## 9. Tell the user
+
+Give a short summary: what was created, the commands for the project, and that the backlog (or sprint 01 plan)
+is waiting for their approval. Then delete `<standards>`.
