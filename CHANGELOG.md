@@ -20,6 +20,9 @@ All changes to dev-standards. Each version lists the files that changed, so `UPG
   `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `README.md`, `scrum/SPRINT.template.md`,
   `templates/HANDOFF.template.md`, `templates/KNOWN_ISSUES.template.md`, `templates/pull_request_template.md`, `templates/hooks/commit-msg`
 - added `tests/check-standards.sh` for commit hook regression checks across Markdown and Jira delivery branches
+- added the opt-in container registry profile: protected main/development branches, automatic CI prerelease version + configurable channel alias on development merges, bumped stable version + latest on main promotions, immutable tags, digest verification and release reconciliation
+- added `docker/WORKFLOW.md`, `docker/CONFIG.template.yml`, `docker/CI.template.yml`, `docker/compute-tags.py` and `tests/check-docker-tags.py`
+- integrated Docker planning and publishing in `AGENTS.template.md`, `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `README.md`, `jira/WORKFLOW.md`, `jira/MIGRATION.md`, `templates/pull_request_template.md`, `templates/HANDOFF.template.md`, `templates/hooks/commit-msg` and `tests/check-standards.sh`
 
 ## [1.3.1] - 2026-12-18
 

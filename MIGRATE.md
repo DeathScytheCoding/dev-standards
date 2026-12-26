@@ -5,7 +5,7 @@ Use this for a project that already has code but no `AGENTS.md` made from dev-st
 In these steps, `<standards>` means the temporary folder you cloned dev-standards into, and "the project" means the
 folder you were started in. Never write anything into `<standards>`.
 
-The migration is run as a normal sprint, `sprint/NN-standards-migration`, so the user approves the plan first and reviews
+The migration is run as a normal sprint, `sprint/NN-standards-migration`, using the existing approved integration base/target (main by default), so the user approves the plan first and reviews
 everything in one PR at the end.
 
 ## 1. Survey the project
@@ -69,6 +69,11 @@ Ask everything in one message, and wait for the answers. Show what you found in 
     For Jira, survey and dry-run the import using `<standards>/jira/MIGRATION.md`.
     Confirm site, project, board, mappings/capabilities and exact removal/archival plan; wait for approval.
     Do not modify Jira, remove files, or enable the integration before these gates.
+11. Docker: if applicable, ask whether to enable registry publishing (or retain existing settings).
+    If opted in, inventory existing development/main branches, Dockerfile, CI, image tags/digests
+    and versions. Confirm the registry, image, visibility, prerelease channel and CI setup with
+    the user. Follow `<standards>/docker/WORKFLOW.md`; never overwrite an existing development
+    branch or enable publishing during unapproved migration.
 
 ## 4. Create past tags (if approved)
 
@@ -86,7 +91,7 @@ do not start using Jira as the live backend before the verified cutover PR is me
 
 1. Work out the sprint number `NN`: if the old planning files number their sprints, use the next number after the highest one;
    otherwise this is sprint `01`.
-2. Create `sprint/NN-standards-migration` from the latest `main`.
+2. Create `sprint/NN-standards-migration` from the latest existing integration base (main, or development for an already enabled container profile).
 3. Create `docs/scrum/` with `IDEAS.md`, `BACKLOG.md`, `KANBAN.md`, `SPRINT_TEMPLATE.md` and `sprints/` as listed in `BOOTSTRAP.md` step 5,
    leaving `BACKLOG.md` and `KANBAN.md` empty for now if old planning files will be converted into them.
    The other project documents (`SPEC.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `LESSONS.md`, `HANDOFF.md`) are made in the
@@ -168,7 +173,13 @@ Rules for converting:
 
 ## 6. Do the sprint
 
-Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. Use Markdown during this migration
+Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. For a new registry enablement,
+keep publishing disabled through the migration PR and obey the prior branch policy; include the
+Docker workflow/config/tag helper and fully implement CI in approved scope. Document the prior integration target
+for the current migration PR even if the final verified commit selects the registry profile. After the verified
+migration merge, create or reconcile development from the approved stable baseline, protect both
+branches, validate real CI and registry access, and then enable automatic publication with user
+approval. If already enabled, retain the current container profile and existing protection/CI rules. Use Markdown during this migration
 sprint (even if Jira was selected for future work). Follow the new `AGENTS.md` as normal:
 task branches, squash merges, review, retro, hand-off.
 

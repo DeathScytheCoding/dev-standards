@@ -3,7 +3,7 @@
 Use in an approved standards migration or upgrade. Apart from the cutover delivery itself, do not migrate a running sprint/delivery,
 unmerged plan or unrelated changes. Finish the active delivery and reconcile user verification first,
 or ask the user to resolve it before cutover. The existing backend and Git review rules apply to the
-migration itself; Jira becomes active only after the user merges the verified cutover PR.
+migration itself; Jira becomes active only after the user merges the verified cutover PR to the current integration branch (main, or development for an existing container profile).
 Do not create another active Markdown planning document for Jira projects. The cutover delivery's
 temporary bookkeeping is not product backlog; retain it as evidence, not as a new Jira issue.
 
@@ -57,7 +57,7 @@ temporary bookkeeping is not product backlog; retain it as evidence, not as a ne
 
 ## 3. Cutover, never a dual backlog
 
-Use the approved migration branch, not main. Save the frozen source commit, source files, migration
+Use the approved migration branch, not main or development. Save the frozen source commit, source files, migration
 identity-to-Jira-key mapping, verification totals, exceptions, release mapping, date and approval
 decision in a dated `docs/jira/MIGRATION.md` record. It is a one-time audit, not a live list.
 Before changing files check the sources have not changed since the frozen inventory.
@@ -79,7 +79,7 @@ Before changing files check the sources have not changed since the frozen invent
   Remove any empty old planning folder. Never regenerate the removed Markdown backlog or board.
 - Check there are no active legacy planning files or links/instructions that require one in Jira
   mode. Verify config, docs, hook and normal project test/review checks. Show the user the full
-  cutover diff and reconciliation. User personally merges the PR. Until merge, freeze planning
+  cutover diff and reconciliation. User personally merges the PR into the current integration branch. Until merge, freeze planning
   on both sides; do not start new implementation based on the partially migrated backend.
 - After confirmed merge, re-read Jira, confirm the backend decision and unlock Jira planning.
   On import failure or rejected/abandoned cutover, retain or restore the old source of truth

@@ -70,6 +70,22 @@ automatically switched. After a verified import and user-approved cutover PR, re
 Markdown planning files, keeping Git history and historical sprint evidence. No dual backlog
 or automatic Markdown fallback if the connector is down.
 
+### Registry-publishing Docker applications
+
+Docker projects can opt into a two-branch publishing profile with any supported OCI registry.
+The user chooses the registry, package visibility and prerelease wording (default **nightly**).
+
+| Merge | CI builds and publishes | Example |
+| --- | --- | --- |
+| sprint/delivery -> development | immutable prerelease + configured moving channel | v1.4.0-nightly.12345, nightly |
+| development -> main | bumped immutable stable version + latest | v1.4.0, latest |
+
+All implementation starts from development, and the user merges reviewed integration PRs there.
+Only the user-approved development-to-main promotion PR creates a stable build. CI builds images
+on merges, never on untrusted PRs. Version tags are immutable, aliases move only to verified
+digests, and stable GitHub/Jira release finalization waits for published registry evidence.
+See [Docker workflow](docker/WORKFLOW.md) and [CI template](docker/CI.template.yml).
+
 ### Day-to-day prompts
 
 Once a project is set up, short prompts are enough:
@@ -81,6 +97,8 @@ Once a project is set up, short prompts are enough:
 | Kanban work | `Plan the next delivery batch from Jira.` |
 | Report an issue | `Record this bug and propose acceptance criteria.` |
 | Plan a release | `Review the target Jira version and blockers.` |
+| Docker prerelease | `Plan the next development delivery.` |
+| Docker stable release | `Prepare development for a stable promotion to main.` |
 | Approve a plan | `Sprint plan approved, start the sprint.` |
 | Approve a plan's open questions | `Approved, all questions as recommended.` |
 | Pick up where the last session stopped | `Continue.` |
@@ -198,6 +216,7 @@ to the squash title (e.g. `feat(auth): login page (CAT-42)`) and include issue l
 Semantic versioning in every project: breaking changes bump MAJOR, features bump MINOR, fixes bump PATCH,
 and sprints with nothing user-facing make no release. Pre-releases like `1.0.0-rc.2` are used when asked for.
 Tags are `vX.Y.Z`, created on `main` after you merge, and existing tags are never moved or deleted.
+Registry opt-in overrides no-release handling: each main promotion requires a new stable version and a verified published container image.
 
 </details>
 
@@ -267,9 +286,11 @@ Formatter and linter configs in each project enforce it.
 | [`AGENTS.template.md`](AGENTS.template.md) | The template every project's `AGENTS.md` is built from |
 | [`scrum/`](scrum) | Markdown templates for ideas, the backlog, the Kanban board and sprint files |
 | [`jira/`](jira) | Jira workflow, setup mappings, issue/evidence templates and verified cutover instructions |
+| [`docker/`](docker) | Optional container publishing workflow, registry config, CI starter and deterministic tag helper |
 | [`templates/`](templates) | Project docs, README, CHANGELOG, PR template, editor settings and the commit hook |
 | [`languages/`](languages) | Style rules and formatter configs for each language |
 | [`tests/check-standards.sh`](tests/check-standards.sh) | Commit hook smoke tests (run with `sh tests/check-standards.sh`) |
+| [`tests/check-docker-tags.py`](tests/check-docker-tags.py) | Container version/tag helper tests (run with `python3 -B tests/check-docker-tags.py`) |
 | [`VERSION`](VERSION) · [`CHANGELOG.md`](CHANGELOG.md) | The current version of these standards, and what changed in each |
 
 ## Defaults worth checking

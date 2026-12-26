@@ -4,6 +4,12 @@
 
 <!-- One or two sentences from the sprint file. -->
 
+## Container release
+
+<!-- Registry profile only: integration or stable promotion, candidate version, channel, CI build/verification, image and expected tag(s), digest if available. Other projects: None. -->
+
+- None
+
 ## Jira issues
 
 <!-- Jira mode: keys with links, associated evidence/PR or sprint/batch; Markdown mode: None. -->

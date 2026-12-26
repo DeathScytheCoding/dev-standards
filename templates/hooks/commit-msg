@@ -67,7 +67,7 @@ END {
         fail("the title names the thing, not the action. Write \"feat: login page\", not \"feat: add login page\".")
     }
 
-    body_required = (branch == "main" || branch ~ /^(sprint|delivery)\//)
+    body_required = (branch == "main" || branch == "development" || branch ~ /^(sprint|delivery)\//)
     if (last < 2)
     {
         if (body_required)

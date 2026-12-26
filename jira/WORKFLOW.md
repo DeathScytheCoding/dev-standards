@@ -1,7 +1,12 @@
 # Jira planning, issue tracking and releases
 
 Applies only when the project's `AGENTS.md` selects Jira. Copy this file and the issue/evidence
-templates into `docs/jira/` when enabling Jira. The project specification, decisions, lessons,
+templates into `docs/jira/` when enabling Jira. If container publishing is registry,
+`docs/docker/WORKFLOW.md` overrides implementation base and merge target (development), candidate
+version and release handling. Done requires a verified development merge and prerelease CI;
+stable release status waits for main promotion, confirmed registry digest and GitHub release.
+Follow Docker-specific reconciliation instead of section 7's standalone tagging steps; do not
+use section 6 to create stable releases on development. The project specification, decisions, lessons,
 handoff, Definition of Done, security, Git and testing rules in AGENTS.md still apply. This file replaces the Markdown
 Scrum process, including its live planning files and release tagging check, for Jira projects.
 
@@ -155,13 +160,13 @@ full diff, history and doc review. Re-read Jira and compare issue keys, scope an
 Fix failures on task branches and re-test. Never weaken acceptance criteria without an approved
 spec decision. Report every check that could not run and leave affected issues in Verify.
 
-Open one PR from the sprint/delivery branch into main after review passes (with clearly disclosed
+Open one PR from the sprint/delivery branch into the integration branch (main by default; development for the container profile) after review passes (with clearly disclosed
 user-only checks if applicable). Use the existing PR template; list all Jira keys with links,
 evidence and carried-over issues. Scrum PR title stays `Sprint NN: Goal (vX.Y.Z)`; Kanban uses
 `Delivery NN: Goal (vX.Y.Z)`. Leave off the version if no release. Add the PR link to each ticket.
 Only after PR creation and passed verification may its issue move to Ready to merge. Issues that
-still need human checks stay Verify; merge does not prove verification. The user alone merges the PR
-with a merge commit. Never mark Done earlier; after confirmed merge and all required checks passing
+still need human checks stay Verify; merge does not prove verification. The user alone merges the integration PR
+with a merge commit. Never mark Done earlier; after confirmed merge (plus prerelease publication for the container profile) and all required checks passing
 (or explicit, recorded user acceptance of a specific waiver), transition to Done. Never describe
 a waived test as passed. Unfinished or blocked work returns to Ready or stays Blocked, with its
 reason, by agreement; preserve the evidence and sprint history.
@@ -191,7 +196,7 @@ version. Inspect all Jira issues with that fix version, including work from olde
 unfinished issue must be completed, moved to a future/unassigned version with approval, or
 explicitly waived for release by the user (document exactly what remains; do not mark it passed).
 Keep the Jira version unreleased. Push the release-prep commit, open the PR, and hand off.
-No release tag is created from an unmerged branch.
+No release tag is created from an unmerged branch. In the container profile assign the intended stable Fix Version without releasing it; use the Docker profile for candidate and changelog preparation and stable promotion.
 
 ## 7. Post-merge and release reconciliation (every session start)
 

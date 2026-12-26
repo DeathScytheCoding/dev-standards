@@ -21,6 +21,7 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 - **Repository:** {{REPO_URL}}
 - **Planning backend:** {{PLANNING_BACKEND}} (markdown or jira)
 - **Planning methodology:** {{PLANNING_METHOD}} (scrum or kanban; Markdown retains the Scrum process)
+- **Container publishing:** {{CONTAINER_PUBLISHING}} (none or registry)
 
 ## Commands
 
@@ -42,6 +43,12 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 ## Start of every session
 
 Do these in order before any other work.
+
+If container publishing is registry, first read `docs/docker/WORKFLOW.md` and `docs/docker/CONFIG.yml`.
+That profile overrides implementation base/PR target, release preparation, merge acceptance and
+post-merge release checks: use development for integration, main for stable promotion. Check the
+actual CI and registry results before recording Done or released. The selected planning backend,
+approval, review, testing, security and Git history rules still apply.
 
 If the planning backend is Jira, read and follow `docs/jira/WORKFLOW.md` and `docs/jira/CONFIG.yml`
 instead of the Markdown-specific session, Scrum and release tagging steps below. Verify the
@@ -93,7 +100,7 @@ When no sprint branch exists, skip this: the newest sprint file's status already
   Never claim a check passed unless you ran it and saw it pass.
 - Preserve history: add dated notes instead of erasing decisions, review outcomes, estimates or acceptance criteria.
 - Never commit secrets, keys, tokens, passwords or `.env` files.
-- Never commit to `main`. Never force-push `main` or any `sprint/` or `delivery/` branch. Never rewrite history that has been pushed.
+- Never commit to `main` or, for the container profile, `development`. Never force-push `main` or any `sprint/` or `delivery/` branch (or protected `development`). Never rewrite history that has been pushed.
 - Never delete, move or rename an existing git tag.
 - Never add AI attribution to commits, PRs or files. No `Co-Authored-By` trailers, no "Generated with" lines, no emoji signatures.
   Commits and PRs must look like the user wrote them.
@@ -104,6 +111,13 @@ When no sprint branch exists, skip this: the newest sprint file's status already
 
 <!-- BEGIN FIXED: scrum -->
 ## Planning process
+
+For registry-publishing Docker projects, apply the container profile first: sprint/delivery branches
+start from development; implementation PRs target development; a separate approved development-to-main
+promotion PR triggers a stable build. Complete the chosen Markdown/Jira planning steps with those
+substitutions. Development CI publishes the configurable prerelease channel, not latest. An issue
+is Done after verified development merge and successful prerelease publication, not before.
+See `docs/docker/WORKFLOW.md` for versioning and release overrides.
 
 Jira projects use `docs/jira/WORKFLOW.md` for Scrum or Kanban; Jira alone owns live planning,
 issue tracking and release status. Do not create IDEAS.md, BACKLOG.md, KANBAN.md or SPRINT_TEMPLATE.md
@@ -212,13 +226,14 @@ When every sprint item is in **Verify**, **Blocked**, or explicitly carried over
    - Branch and commit history (`git log --oneline main..HEAD`) against the git rules in this file.
    - `KANBAN.md` matches reality: every sprint item is in the right table.
 3. For each problem found: fix it on a `fix/<title>` task branch and squash merge it like any other item, then check again.
-4. Move each item that passed every check to **Done** with the sprint number. Items with a check only the user can do
+4. Move each item that passed every check to **Done** with the sprint number (container profile: defer Done until development merge and verified prerelease CI). Items with a check only the user can do
    (real hardware, a packaged build, how something looks) stay in **Verify** with exact steps for the user.
 5. Unfinished items go back to **Ready** and are listed under "Carried over".
 6. Checks that could not run in this environment are listed in the review and recorded in `docs/KNOWN_ISSUES.md`.
 7. The review passes only when every check the agent can run passes. Record the outcome and date in the sprint file:
    `Accepted`, or `Accepted with items left to verify` when some items are waiting on the user. Fill in the points completed
-   (items in Done or Verify), which sets the capacity for later sprints.
+   (items in Done or Verify), which sets the capacity for later sprints. Exception: container projects count only verified
+   Done points after development merge and successful prerelease CI; record the reconciliation on the next approved branch.
    If an acceptance criterion had to be weakened, that needs a decision the user approved; never weaken one quietly.
 
 ### 5. Retrospective
@@ -249,6 +264,12 @@ Right after the review passes:
 
 <!-- BEGIN FIXED: git -->
 ## Branches
+
+For container publishing = registry, the two long-lived branches and merge destinations defined in
+`docs/docker/WORKFLOW.md` replace the table's main-only integration rules. The user merges both the
+integration PR to development and the promotion PR to main. Never commit directly to development
+or main (except initial setup), force-push either branch, or delete a protected branch. Review the
+integration diff against development; review promotion against main. Otherwise use this table:
 
 | Branch | Comes from | Merges into | How | Pushed |
 | --- | --- | --- | --- | --- |
@@ -300,7 +321,7 @@ Title rules:
 
 Body rules:
 
-- Required on every squash commit and every commit made on a sprint or delivery branch. Optional on task-branch work commits.
+- Required on every squash commit and every commit made on a sprint or delivery branch. The hook also requires a body on development. Optional on task-branch work commits.
 - One blank line after the title, then a bulleted list using `- `.
 - Each bullet starts with a lowercase past-tense verb: `added`, `changed`, `fixed`, `removed`, `moved`, `renamed`, `updated`.
 - One change per bullet, no period at the end, no other text in the body.
@@ -315,6 +336,12 @@ The `.githooks/commit-msg` hook checks this format. Keep it installed with `git 
 ## Versioning
 
 The project uses semantic versioning: `MAJOR.MINOR.PATCH`.
+
+Registry-publishing projects follow `docs/docker/WORKFLOW.md` for candidate and prerelease
+versions: development publishes a unique prerelease version and configurable channel alias;
+main promotions require a strictly higher stable version (at least PATCH, including otherwise
+internal-only promotions) and publish that version and latest. Do not bump or tag stable on
+every development merge; determine the candidate from changes since the last stable release.
 
 From `1.0.0` on, for each sprint or delivery batch:
 
@@ -334,8 +361,12 @@ written for a user of the project, not a developer.
 
 ## Releases and tags
 
-The user merges sprint/delivery PRs, so tags are made after the merge, in a later session.
-For Jira projects follow the release planning, prep and post-merge reconciliation in
+For non-container projects, the user merges sprint/delivery PRs, so tags are made after the merge, in a later session.
+For registry-publishing projects, use the Docker profile's post-merge reconciliation instead
+of the Markdown or Jira standalone tagging check: stable Git tag, GitHub release and Jira version
+(if enabled) wait for confirmed stable main merge and published image/digest. Development builds
+never create a stable Git tag or release.
+For non-container Jira projects follow the release planning, prep and post-merge reconciliation in
 `docs/jira/WORKFLOW.md` instead of the Markdown tagging check below. Only mark a Jira version
 released once the matching GitHub release is confirmed and release gates pass.
 
@@ -359,7 +390,11 @@ List any odd tags for the user instead. Mark GitHub releases of pre-release vers
 <!-- BEGIN FIXED: pull-requests -->
 ## Pull requests
 
-PRs into `main` come only from `sprint/NN-<summary>` or Jira Kanban `delivery/NN-<summary>`, opened by the agent after review passes, merged by the user.
+For registry-publishing Docker projects, implementation PRs come from sprint/delivery branches
+into development; stable promotion PRs come only from development into main. The user personally
+merges both. Include CI build, channel, image/digest and promotion evidence as applicable.
+
+For other projects, PRs into `main` come only from `sprint/NN-<summary>` or Jira Kanban `delivery/NN-<summary>`, opened by the agent after review passes, merged by the user.
 
 **Title:** `Sprint NN: <Sprint goal in title case> (vX.Y.Z)`.
 For Jira Kanban use `Delivery NN: <Goal in title case> (vX.Y.Z)`. Leave out the version in brackets if there is no release. Example: `Sprint 03: Login and Accounts (v1.3.0)`.
@@ -460,6 +495,7 @@ else
 | `docs/HANDOFF.md` | Where the current work stands | End of every session on a sprint or delivery branch |
 | `docs/scrum/` | Ideas, backlog, Kanban board, sprint plans (Markdown only) | See "Planning process" |
 | `docs/jira/` | Mapping, workflow, dated evidence and migration audit (Jira only); no live board | See Jira workflow |
+| `docs/docker/` | Registry-publishing profile and non-secret configuration (opt-in only) | See Docker workflow |
 | `CHANGELOG.md` | What changed in each release, for users | Release prep |
 
 Never delete history from these files. Mark things superseded, resolved or done, with a date.

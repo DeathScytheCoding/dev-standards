@@ -15,6 +15,9 @@ In these steps, `<standards>` means the temporary folder you cloned dev-standard
 
 For v1.4.0 or later, ask whether to keep Markdown Scrum or enable Jira Scrum/Kanban if not already
 using Jira. Default to the current backend; a standards upgrade never switches it automatically.
+For Docker projects, also ask whether to keep local-only builds or explicitly enable registry
+publishing, with registry, image visibility, custom prerelease wording and CI setup. Keep any
+existing approved container settings unless the user requests a change.
 To enable Jira, first read `<standards>/jira/WORKFLOW.md` and `<standards>/jira/MIGRATION.md`;
 include the dry-run survey, connector checks, mapping, import and exact removal/archival plan.
 Wait for all active delivery or unmerged PR work to finish before starting a backend cutover.
@@ -28,6 +31,10 @@ upgrade as an item to that delivery (except a backend switch). Otherwise plan th
 - Jira: approved Jira sprint item or Kanban delivery using the existing workflow. Do not create
   a Markdown sprint or change backend unexpectedly.
 
+For a new registry opt-in, use the existing integration base and prior workflow for the upgrade
+itself; do not publish during setup. Audit any existing branches, image/version history and CI;
+include the configured Docker profile, branch protections and tested CI in the plan.
+For an already enabled container profile, use development as the upgrade integration base.
 In the plan list every change the project will see. A Jira cutover uses the existing backend for
 the upgrade itself and must include the approved cutover steps before any Jira writes or cleanup.
 Stop and wait for approval before implementation. An existing project on the current version can
@@ -38,7 +45,7 @@ use the same approved cutover procedure without bumping the standards version ag
 1. In `AGENTS.md`, replace each `FIXED` section with the one from the new template, exactly.
 2. Keep every `FILL` section. If the new template adds a `FILL` section, fill it for this project.
    If it renames or removes one, move its content to the right place and tell the user.
-3. Fill the new planning backend/methodology fields. Keep Markdown Scrum during an upgrade
+3. Fill the new planning backend/methodology and container publishing fields (none unless already enabled or approved). Keep Markdown Scrum during an upgrade
    that will cut over to Jira; activate Jira only in the final verified migration commit.
    Update the version marker.
 4. Update the project's copies of changed files listed in the changelog (`SPRINT_TEMPLATE.md`, the PR template,
@@ -47,9 +54,14 @@ use the same approved cutover procedure without bumping the standards version ag
    Templates are backend-specific: do not reinstall removed Markdown planning files or a
    Markdown sprint template for Jira projects. Update Jira workflow and template copies
    while preserving the project's verified CONFIG.yml mapping; do not copy the blank config over it.
+   Install/update Docker profile files and CI only for registry opt-in; preserve configured registry,
+   channel and version source, and do not overwrite working CI without approval.
+   Keep new container publishing disabled until the verified cutover PR is merged, development is
+   created/reconciled and protected, and the real CI setup is verified and approved. The upgrade PR uses
+   the prior integration target even if the final approved commit selects the registry profile.
 5. If language rules changed, update the `language-style` section and the matching configs, and reformat the code in a separate `style` item.
 
-Then review, retro and hand off as usual. Upgrades normally make no release.
+Then review, retro and hand off as usual. Upgrades normally make no release; an already enabled container profile publishes a prerelease after integration merge, but makes no stable release until promotion.
 
 For an approved Jira switch, follow `jira/MIGRATION.md` in the standards repo to import and
 verify existing planning and release records, and obtain approval of the reconciliation. Complete

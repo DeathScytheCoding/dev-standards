@@ -26,6 +26,10 @@ What did not work in this task, and why. Lasting lessons also go in LESSONS.md.
 
 1. The exact next thing to do.
 
+## Pending container publication (registry profile only)
+
+- None. When pending, record branch, merge SHA, candidate/channel, CI run, expected tags, verified digest/registry state and remaining operation.
+
 ## Pending Jira reconciliation (Jira mode only)
 
 - None. When pending, record issue/version/sprint ID, expected old value, desired value, timestamp and failure; verify before retry.

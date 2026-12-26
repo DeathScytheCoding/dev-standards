@@ -25,6 +25,10 @@ Ask everything in one message, and wait for the answers:
    does not opt in. For Jira, confirm site/project/board, method and setup permission; follow
    `<standards>/jira/WORKFLOW.md` setup and connector checks before creating project files.
    If capability checks fail, ask whether to defer setup or use Markdown; do not silently change backend.
+8. If the project uses Docker, ask whether the user wants registry publishing now or local-only images.
+   Publishing is opt-in. If enabled, follow `<standards>/docker/WORKFLOW.md`: choose registry/image,
+   visibility, prerelease channel (default nightly), platforms, version source and CI authentication.
+   Obtain setup approval before creating a registry package or modifying branch protection/CI.
 
 Do not ask about anything you can decide from this file or the language notes.
 
@@ -64,6 +68,10 @@ Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may re
 | `docs/jira/ISSUE_TEMPLATES.md` (Jira only) | `<standards>/jira/ISSUE_TEMPLATES.md` |
 | `docs/jira/DELIVERY.template.md` (Jira only) | `<standards>/jira/DELIVERY.template.md` |
 | `docs/jira/deliveries/.gitkeep` (Jira only) | empty file |
+| `docs/docker/WORKFLOW.md` (registry opt-in only) | `<standards>/docker/WORKFLOW.md` |
+| `docs/docker/CONFIG.yml` (registry opt-in only) | `<standards>/docker/CONFIG.template.yml`, filled |
+| `scripts/container-tags.py` (registry opt-in only) | `<standards>/docker/compute-tags.py` |
+| Container CI workflow and project check/publish scripts (registry opt-in only) | Adapt `<standards>/docker/CI.template.yml` and implement the project-specific scripts; leave publishing disabled until verified |
 | `.github/pull_request_template.md` | `<standards>/templates/pull_request_template.md`, copied unchanged |
 | `.editorconfig` | `<standards>/templates/editorconfig`, plus any lines the language notes add |
 | `.gitattributes` | `<standards>/templates/gitattributes` |
@@ -75,7 +83,7 @@ Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may re
 Rules for `AGENTS.md`:
 
 - Copy every `FIXED` section exactly, character for character, including its `BEGIN` and `END` marker comments.
-- Fill every `FILL` section for this project and keep its markers. Set planning backend/methodology to the approved pair. Do not create Markdown planning files for Jira mode.
+- Fill every `FILL` section for this project and keep its markers. Set planning backend/methodology to the approved pair. Do not create Markdown planning files for Jira mode. Set container publishing to none or registry according to explicit approval.
 - In the `language-style` section, paste the "Rules for AGENTS.md" part of each language note you read, one `###` heading per language.
 - Set `{{STANDARDS_VERSION}}` to the contents of `<standards>/VERSION`.
 - Fill the commands table with real commands that work in this project. Write `none` only if a task truly does not apply.
@@ -99,9 +107,10 @@ Then:
 All of these must pass before you commit:
 
 1. The install, format, lint and test commands from `AGENTS.md` all run without errors.
-2. `grep -rn "{{" .` (excluding dependency folders) finds no leftover placeholders.
+2. Search for unreplaced template placeholders matching `\{\{[A-Z][A-Z0-9_]*\}\}` (exclude dependency folders and .git); normal GitHub Actions expressions are not placeholders.
 3. Jira mode: verify resolved IDs and all required capabilities, no secret config or active Markdown planning files.
-4. The hook rejects a bad message and accepts a good one:
+4. Registry opt-in: verify Dockerfile, version source, tag mapping and actual CI scripts, with no-publish checks. Keep publication disabled until setup and registry access pass.
+5. The hook rejects a bad message and accepts a good one:
 
    ```
    printf 'bad message\n' > /tmp/msg-bad && .githooks/commit-msg /tmp/msg-bad      # must fail
@@ -122,8 +131,14 @@ chore: project setup
 ```
 
 Adjust the bullets to what you actually added. Push `main` if there is a remote.
+For registry publishing, create development from this approved initial main commit, push it and
+configure approved protection on both branches, including the main promotion source check.
+Do not publish on initial branch creation. Confirm the Docker profile and enable publishing
+only after verified setup; plan all subsequent integration work from development.
 
 ## 8. Build the first backlog
+
+For registry publishing, use development as the first sprint/delivery base and follow docs/docker/WORKFLOW.md for merge targets and release handling.
 
 For Jira: follow docs/jira/WORKFLOW.md, create deduplicated Proposed issues directly from the
 user's ideas, and show them with the spec for approval. Record the approvals. After approval, follow
