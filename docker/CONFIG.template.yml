@@ -1,0 +1,18 @@
+# Fill docs/docker/CONFIG.yml only after the user opts into registry publishing.
+# Store secret values in CI's secret store, never in this file.
+schema_version: 1
+stable_branch: main
+development_branch: development
+registry: ghcr.io
+image: null  # full repository, lowercase, without tag; e.g. ghcr.io/owner/app
+visibility: null  # private or public, explicitly approved
+prerelease_channel: nightly  # choose nightly, edge, beta, rc, etc.; must not be latest
+version_source: null  # project version file or documented manifest extractor
+version_tag_prefix: v
+build_context: .
+dockerfile: Dockerfile
+platforms:
+    - linux/amd64
+ci_workflow: .github/workflows/container.yml
+# GHCR: short-lived GITHUB_TOKEN with packages: write; other registries: scoped CI secret/identity.
+authentication: null

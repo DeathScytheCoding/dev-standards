@@ -5,7 +5,7 @@ Use this for a project that already has code but no `AGENTS.md` made from dev-st
 In these steps, `<standards>` means the temporary folder you cloned dev-standards into, and "the project" means the
 folder you were started in. Never write anything into `<standards>`.
 
-The migration is run as a normal sprint, `sprint/NN-standards-migration`, so the user approves the plan first and reviews
+The migration is run as a normal sprint, `sprint/NN-standards-migration`, using the existing approved integration base/target (main by default), so the user approves the plan first and reviews
 everything in one PR at the end.
 
 ## 1. Survey the project
@@ -65,6 +65,15 @@ Ask everything in one message, and wait for the answers. Show what you found in 
    migration should wait. Migrating from `main` while the real plan lives on another branch would lose it.
 8. Anything you could not work out yourself, such as the one-line description or how to run the project.
 9. Any ideas they want in the backlog straight away.
+10. Planning backend: keep the existing Markdown Scrum workflow, or enable Jira with Scrum or Kanban.
+    For Jira, survey and dry-run the import using `<standards>/jira/MIGRATION.md`.
+    Confirm site, project, board, mappings/capabilities and exact removal/archival plan; wait for approval.
+    Do not modify Jira, remove files, or enable the integration before these gates.
+11. Docker: if applicable, ask whether to enable registry publishing (or retain existing settings).
+    If opted in, inventory existing development/main branches, Dockerfile, CI, image tags/digests
+    and versions. Confirm the registry, image, visibility, prerelease channel and CI setup with
+    the user. Follow `<standards>/docker/WORKFLOW.md`; never overwrite an existing development
+    branch or enable publishing during unapproved migration.
 
 ## 4. Create past tags (if approved)
 
@@ -76,9 +85,13 @@ If the user approved renaming the default branch to `main`, do it now (or give t
 
 ## 5. Plan the migration sprint
 
+For a Jira opt-in, this migration sprint still uses the original/Markdown planning process as a
+temporary staging mechanism. Include the Jira import, verification and cleanup in approved scope;
+do not start using Jira as the live backend before the verified cutover PR is merged.
+
 1. Work out the sprint number `NN`: if the old planning files number their sprints, use the next number after the highest one;
    otherwise this is sprint `01`.
-2. Create `sprint/NN-standards-migration` from the latest `main`.
+2. Create `sprint/NN-standards-migration` from the latest existing integration base (main, or development for an already enabled container profile).
 3. Create `docs/scrum/` with `IDEAS.md`, `BACKLOG.md`, `KANBAN.md`, `SPRINT_TEMPLATE.md` and `sprints/` as listed in `BOOTSTRAP.md` step 5,
    leaving `BACKLOG.md` and `KANBAN.md` empty for now if old planning files will be converted into them.
    The other project documents (`SPEC.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `LESSONS.md`, `HANDOFF.md`) are made in the
@@ -96,6 +109,11 @@ If the user approved renaming the default branch to `main`, do it now (or give t
    | Test setup | `test` | only if the project has no tests: framework, one passing test, test command |
    | README layout | `docs` | rewrite `README.md` into the dev-standards layout, keeping all its real content |
    | Changelog | `docs` | create `CHANGELOG.md`; add a section for each tagged version found, with what can be learned from tags, releases and commits; write `Earlier changes were not recorded.` where history is missing |
+
+   If Jira is approved, include a further `chore` item: Jira cutover (migration inventory, verified import,
+   evidence preservation and active planning file removal). Stage the mapping without treating the
+   migration's own temporary bookkeeping as product backlog. Keep the migration review as evidence,
+   not as a fake active Jira sprint.
 
 5. The migration normally makes no release, because nothing a user would notice changes. Say so in the plan.
 6. In the plan, list every old planning file and exactly where its content will go.
@@ -155,8 +173,25 @@ Rules for converting:
 
 ## 6. Do the sprint
 
-Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. Then follow the new `AGENTS.md` as normal:
+Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. For a new registry enablement,
+keep publishing disabled through the migration PR and obey the prior branch policy; include the
+Docker workflow/config/tag helper and fully implement CI in approved scope. Document the prior integration target
+for the current migration PR even if the final verified commit selects the registry profile. After the verified
+migration merge, create or reconcile development from the approved stable baseline, protect both
+branches, validate real CI and registry access, and then enable automatic publication with user
+approval. If already enabled, retain the current container profile and existing protection/CI rules. Use Markdown during this migration
+sprint (even if Jira was selected for future work). Follow the new `AGENTS.md` as normal:
 task branches, squash merges, review, retro, hand-off.
+
+For an approved Jira cutover, follow `<standards>/jira/MIGRATION.md` after conversion.
+The original sources (including any pre-conversion files) must be identified in the import audit.
+Verify the import and obtain removal approval, then complete review/retro/checkpoint and record
+migration results while the temporary planning files exist. Make the final cutover commit on the
+migration branch: archive historical evidence including this sprint, remove obsolete live files,
+switch the backend and install Jira docs/config. Review the final diff and run checks again; use
+the Jira handoff/PR template with the migration audit and historical evidence links. Do not run
+the Markdown checkpoint or recreate a planning file after the cutover commit. No actual Jira
+planning starts until the user merges; suspend on failure and keep the old backend authoritative.
 
 Extra rules for this sprint:
 

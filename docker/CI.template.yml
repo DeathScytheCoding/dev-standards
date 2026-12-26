@@ -1,0 +1,75 @@
+# Reference GitHub Actions workflow: adapt at project setup.
+# This file is not active in dev-standards itself. Install the named project scripts,
+# pin reviewed action SHAs, set the configured registry secrets and validate before enabling.
+name: Container CI
+
+"on":
+    pull_request:
+        branches: [main, development]
+    push:
+        branches: [main, development]
+
+permissions:
+    contents: read
+
+jobs:
+    validate-pr:
+        permissions:
+            contents: read
+            actions: read  # read CI evidence, no registry writes
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            # Replace with a reviewed full commit SHA during setup.
+            - uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Validate promotion source
+              if: github.base_ref == 'main'
+              env:
+                  HEAD_REF: ${{ github.head_ref }}
+                  HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+                  REPOSITORY: ${{ github.repository }}
+              run: |
+                  test "$HEAD_REF" = development
+                  test "$HEAD_REPOSITORY" = "$REPOSITORY"
+            - name: Test, validate version and build without publishing
+              # Implement checks for candidate version, approved dev-head evidence on promotion,
+              # existing tests, Docker build and smoke test. No publisher secret in this job.
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: sh scripts/check-container.sh
+
+    publish:
+        if: github.event_name == 'push' && vars.CONTAINER_PUBLISH_ENABLED == 'true'
+        runs-on: ubuntu-latest
+        concurrency:
+            group: container-publication-${{ github.ref }}
+            cancel-in-progress: false
+            queue: max
+        permissions:
+            contents: read
+            actions: read
+            packages: write  # GHCR only; remove if using another registry
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Validate merged commit and build
+              run: sh scripts/check-container.sh
+            - name: Publish verified image and channel alias
+              env:
+                  # GHCR example. Adapt authentication for the chosen registry using CI secrets.
+                  REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  REGISTRY_USERNAME: ${{ github.actor }}
+                  PREVIOUS_BRANCH_SHA: ${{ github.event.before }}
+                  SOURCE_SHA: ${{ github.sha }}
+                  TARGET_BRANCH: ${{ github.ref_name }}
+                  CI_RUN_ID: ${{ github.run_id }}
+              # For main, use PREVIOUS_BRANCH_SHA to extract the prior stable version; for development,
+              # resolve the stable baseline from main. Implement docker login, version extraction and compute-tags.py calls,
+              # immutable tag inspection, push, tip guard, alias/digest verification and evidence.
+              # Must fail rather than skip an unimplemented capability.
+              run: sh scripts/publish-container.sh
