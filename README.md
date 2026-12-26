@@ -78,11 +78,12 @@ The user chooses the registry, package visibility and prerelease wording (defaul
 | Merge | CI builds and publishes | Example |
 | --- | --- | --- |
 | sprint/delivery -> development | immutable prerelease + configured moving channel | v1.4.0-nightly.12345, nightly |
-| development -> main | bumped immutable stable version + latest | v1.4.0, latest |
+| development -> main (version increased) | bumped immutable stable version + latest | v1.4.0, latest |
+| development -> main (version unchanged) | no build or publication | tags untouched |
 
 All implementation starts from development, and the user merges reviewed integration PRs there.
-Only the user-approved development-to-main promotion PR creates a stable build. CI builds images
-on merges, never on untrusted PRs. Version tags are immutable, aliases move only to verified
+Only a user-approved development-to-main promotion with a version increase creates a stable build.
+Docs-only merges do not bump the version or build/publish a stable image. PRs never publish images. Version tags are immutable, aliases move only to verified
 digests, and stable GitHub/Jira release finalization waits for published registry evidence.
 See [Docker workflow](docker/WORKFLOW.md) and [CI template](docker/CI.template.yml).
 
@@ -216,7 +217,7 @@ to the squash title (e.g. `feat(auth): login page (CAT-42)`) and include issue l
 Semantic versioning in every project: breaking changes bump MAJOR, features bump MINOR, fixes bump PATCH,
 and sprints with nothing user-facing make no release. Pre-releases like `1.0.0-rc.2` are used when asked for.
 Tags are `vX.Y.Z`, created on `main` after you merge, and existing tags are never moved or deleted.
-Registry opt-in overrides no-release handling: each main promotion requires a new stable version and a verified published container image.
+Registry opt-in preserves no-release handling: only a main promotion that increases SemVer builds/publishes a stable image and requires registry verification.
 
 </details>
 

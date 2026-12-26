@@ -18,17 +18,26 @@ def parse_version(value):
 
 
 def compute_tags(candidate, previous, branch, channel="nightly", run_id=None):
-    """Return immutable version tag, moving alias and actual image version."""
-    if parse_version(candidate) <= parse_version(previous):
-        raise ValueError("candidate must be strictly higher than the previous stable version")
+    """Return the publication decision, image version and tags."""
+    candidate_parts = parse_version(candidate)
+    previous_parts = parse_version(previous)
+    if candidate_parts < previous_parts:
+        raise ValueError("candidate must not be lower than the previous stable version")
     if CHANNEL.fullmatch(channel) is None or channel == "latest":
         raise ValueError("invalid or reserved prerelease channel")
     if branch == "main":
+        if candidate_parts == previous_parts:
+            return {"publish": False, "version": candidate, "version_tag": None, "alias": None}
         version = candidate
         alias = "latest"
     elif branch == "development":
         if run_id is None or re.fullmatch(r"[1-9][0-9]*", run_id) is None:
             raise ValueError("development requires a positive, unique numeric CI run ID")
+        # An internal-only delivery retains the stable version in source.
+        # Its nightly image targets a prospective next patch without bumping the source.
+        if candidate_parts == previous_parts:
+            major, minor, patch = previous_parts
+            candidate = f"{major}.{minor}.{patch + 1}"
         version = f"{candidate}-{channel}.{run_id}"
         alias = channel
     else:
@@ -36,7 +45,7 @@ def compute_tags(candidate, previous, branch, channel="nightly", run_id=None):
     tag = f"v{version}"
     if len(tag) > 128 or len(alias) > 128:
         raise ValueError("OCI tags must not exceed 128 characters")
-    return {"version": version, "version_tag": tag, "alias": alias}
+    return {"publish": True, "version": version, "version_tag": tag, "alias": alias}
 
 
 def main():

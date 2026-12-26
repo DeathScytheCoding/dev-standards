@@ -56,6 +56,12 @@ use the same approved cutover procedure without bumping the standards version ag
    while preserving the project's verified CONFIG.yml mapping; do not copy the blank config over it.
    Install/update Docker profile files and CI only for registry opt-in; preserve configured registry,
    channel and version source, and do not overwrite working CI without approval.
+   For a registry profile upgrading to v1.4.1, adapt the project's existing CI and publishing
+   scripts to the new publish decision: compare versions at the previous and merged main refs
+   before building; skip unchanged versions; fail on a decrease. Update the tag helper and
+   implement/read-test the version extractor, preserve existing registry settings and verify
+   development still publishes prereleases without forcing a version bump. Do not replace
+   customized CI blindly.
    Keep new container publishing disabled until the verified cutover PR is merged, development is
    created/reconciled and protected, and the real CI setup is verified and approved. The upgrade PR uses
    the prior integration target even if the final approved commit selects the registry profile.

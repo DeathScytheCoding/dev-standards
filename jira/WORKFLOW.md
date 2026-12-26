@@ -6,7 +6,7 @@ templates into `docs/jira/` when enabling Jira. If container publishing is regis
 version and release handling. Done requires a verified development merge and prerelease CI;
 stable release status waits for main promotion, confirmed registry digest and GitHub release.
 Follow Docker-specific reconciliation instead of section 7's standalone tagging steps; do not
-use section 6 to create stable releases on development. The project specification, decisions, lessons,
+use section 6 to create stable releases on development or for unchanged-version main merges. The project specification, decisions, lessons,
 handoff, Definition of Done, security, Git and testing rules in AGENTS.md still apply. This file replaces the Markdown
 Scrum process, including its live planning files and release tagging check, for Jira projects.
 

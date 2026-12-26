@@ -114,7 +114,7 @@ When no sprint branch exists, skip this: the newest sprint file's status already
 
 For registry-publishing Docker projects, apply the container profile first: sprint/delivery branches
 start from development; implementation PRs target development; a separate approved development-to-main
-promotion PR triggers a stable build. Complete the chosen Markdown/Jira planning steps with those
+promotion PR triggers a stable build only when the version increases. Complete the chosen Markdown/Jira planning steps with those
 substitutions. Development CI publishes the configurable prerelease channel, not latest. An issue
 is Done after verified development merge and successful prerelease publication, not before.
 See `docs/docker/WORKFLOW.md` for versioning and release overrides.
@@ -339,9 +339,10 @@ The project uses semantic versioning: `MAJOR.MINOR.PATCH`.
 
 Registry-publishing projects follow `docs/docker/WORKFLOW.md` for candidate and prerelease
 versions: development publishes a unique prerelease version and configurable channel alias;
-main promotions require a strictly higher stable version (at least PATCH, including otherwise
-internal-only promotions) and publish that version and latest. Do not bump or tag stable on
-every development merge; determine the candidate from changes since the last stable release.
+main promotions publish that version and latest only if SemVer increases. A same-version main
+merge skips the image build, push and release; a lower/invalid version fails. Internal-only work
+does not force a bump. Development may still publish its prerelease without changing the source
+version. Determine the candidate from release-worthy changes since the last stable release.
 
 From `1.0.0` on, for each sprint or delivery batch:
 

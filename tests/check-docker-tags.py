@@ -17,13 +17,31 @@ class TagTests(unittest.TestCase):
     def test_stable(self):
         self.assertEqual(
             TAGS.compute_tags("1.4.0", "1.3.0", "main"),
-            {"version": "1.4.0", "version_tag": "v1.4.0", "alias": "latest"},
+            {"publish": True, "version": "1.4.0", "version_tag": "v1.4.0", "alias": "latest"},
         )
+
+    def test_unchanged_stable_skips_publication(self):
+        self.assertEqual(
+            TAGS.compute_tags("1.3.0", "1.3.0", "main"),
+            {"publish": False, "version": "1.3.0", "version_tag": None, "alias": None},
+        )
+
+    def test_unchanged_development_still_publishes_nightly(self):
+        tags = TAGS.compute_tags("1.3.0", "1.3.0", "development", "edge", "123")
+        self.assertTrue(tags["publish"])
+        self.assertEqual(tags["version_tag"], "v1.3.1-edge.123")
+        self.assertEqual(tags["alias"], "edge")
+
+    def test_numeric_version_comparison(self):
+        self.assertTrue(TAGS.compute_tags("1.10.0", "1.9.0", "main")["publish"])
+        with self.assertRaises(ValueError):
+            TAGS.compute_tags("1.9.0", "1.10.0", "development", run_id="1")
 
     def test_nightly(self):
         self.assertEqual(
             TAGS.compute_tags("1.4.0", "1.3.0", "development", run_id="12345"),
-            {"version": "1.4.0-nightly.12345", "version_tag": "v1.4.0-nightly.12345", "alias": "nightly"},
+            {"publish": True, "version": "1.4.0-nightly.12345",
+             "version_tag": "v1.4.0-nightly.12345", "alias": "nightly"},
         )
 
     def test_custom_channel(self):
@@ -39,7 +57,7 @@ class TagTests(unittest.TestCase):
         )["version_tag"])
 
     def test_bad_version(self):
-        for candidate in ("1.3.0", "1.2.9", "01.4.0", "v1.4.0", "1.4.0-beta.1", "1.4"):
+        for candidate in ("1.2.9", "01.4.0", "v1.4.0", "1.4.0-beta.1", "1.4"):
             with self.subTest(candidate=candidate), self.assertRaises(ValueError):
                 TAGS.compute_tags(candidate, "1.3.0", "main")
 
