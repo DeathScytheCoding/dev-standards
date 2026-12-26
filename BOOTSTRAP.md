@@ -30,6 +30,9 @@ Ask everything in one message, and wait for the answers:
    visibility, prerelease channel (default nightly), platforms, version source and CI authentication.
    Obtain setup approval before creating a registry package or modifying branch protection/CI.
 
+9. For GitHub, confirm the long-lived branches and automatic merged-branch cleanup plan from
+   `<standards>/github/BRANCH_CLEANUP.md`. Obtain approval for repository settings or the fallback workflow.
+
 Do not ask about anything you can decide from this file or the language notes.
 
 ## 3. Read the language notes
@@ -72,6 +75,7 @@ Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may re
 | `docs/docker/CONFIG.yml` (registry opt-in only) | `<standards>/docker/CONFIG.template.yml`, filled |
 | `scripts/container-tags.py` (registry opt-in only) | `<standards>/docker/compute-tags.py` |
 | Container CI workflow and project check/publish scripts (registry opt-in only) | Adapt `<standards>/docker/CI.template.yml` and implement the project-specific scripts; leave publishing disabled until verified |
+| `.github/workflows/cleanup-merged-branches.yml` (only if approved fallback is required) | Adapt `<standards>/github/cleanup-merged-branches.template.yml` to the approved integration targets and retained exceptions |
 | `.github/pull_request_template.md` | `<standards>/templates/pull_request_template.md`, copied unchanged |
 | `.editorconfig` | `<standards>/templates/editorconfig`, plus any lines the language notes add |
 | `.gitattributes` | `<standards>/templates/gitattributes` |
@@ -135,6 +139,10 @@ For registry publishing, create development from this approved initial main comm
 configure approved protection on both branches, including the main promotion source check.
 Do not publish on initial branch creation. Confirm the Docker profile and enable publishing
 only after verified setup; plan all subsequent integration work from development.
+
+After creating the approved long-lived branches, apply and verify the approved cleanup mechanism
+from `<standards>/github/BRANCH_CLEANUP.md`. Record it and any pending owner/admin steps in
+`docs/DECISIONS.md`. Do not enable native deletion until retained-branch protection is verified.
 
 ## 8. Build the first backlog
 

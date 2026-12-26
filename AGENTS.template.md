@@ -284,6 +284,19 @@ integration diff against development; review promotion against main. Otherwise u
 - Task branch types are the same as commit types: `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci`, `chore`.
 - A task branch never lives inside the sprint or delivery name (`sprint/07-login/feat-x` is not allowed).
 
+### Merged branch cleanup
+
+Automatically remove temporary remote sprint/delivery branches after a verified merged PR.
+Keep `main`, the default branch, `development` whenever used (including after promotion to main),
+and all other approved long-lived branches. Reserve `sprint/` and `delivery/` for disposable work.
+Never delete unmerged work, fork branches, tags, branches with additional commits or open dependent PRs.
+Use the approved mechanism recorded in `docs/DECISIONS.md`: native GitHub auto-deletion with verified
+retained-branch protection, or the scoped workflow installed during setup/migration/upgrade.
+If cleanup is unavailable or fails, report it and retain the branch rather than bypassing safeguards.
+Do not sweep old branches or reuse a merged working branch name. Fetch/prune stale remote-tracking refs
+on the next session, and delete local working branches only after verified merge and no local-only work.
+This does not change local task-branch squash-merge cleanup or the user's authority to merge PRs.
+
 ## Commits
 
 Format (the scope is optional):

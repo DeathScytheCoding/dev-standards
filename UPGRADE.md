@@ -35,6 +35,9 @@ For a new registry opt-in, use the existing integration base and prior workflow 
 itself; do not publish during setup. Audit any existing branches, image/version history and CI;
 include the configured Docker profile, branch protections and tested CI in the plan.
 For an already enabled container profile, use development as the upgrade integration base.
+For upgrades crossing v1.5.0, follow `<standards>/github/BRANCH_CLEANUP.md`: audit the existing
+branches, open PRs, deletion settings and protection, confirm retained branches and propose safe
+native cleanup or the scoped fallback. Include the mechanism and any required admin steps in the plan.
 In the plan list every change the project will see. A Jira cutover uses the existing backend for
 the upgrade itself and must include the approved cutover steps before any Jira writes or cleanup.
 Stop and wait for approval before implementation. An existing project on the current version can
@@ -66,6 +69,11 @@ use the same approved cutover procedure without bumping the standards version ag
    created/reconciled and protected, and the real CI setup is verified and approved. The upgrade PR uses
    the prior integration target even if the final approved commit selects the registry profile.
 5. If language rules changed, update the `language-style` section and the matching configs, and reformat the code in a separate `style` item.
+
+For branch cleanup, install/adapt the fallback workflow only if needed and approved; retain existing
+safe native configuration. Activate and verify the chosen mechanism after the upgrade PR is merged
+and retained branches are protected. Record the result and pending steps in `docs/DECISIONS.md`.
+Never delete old branches as part of the upgrade.
 
 Then review, retro and hand off as usual. Upgrades normally make no release; an already enabled container profile publishes a prerelease after integration merge, but makes no stable release until promotion.
 

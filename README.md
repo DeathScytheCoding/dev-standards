@@ -190,6 +190,11 @@ flowchart TD
 | `feat/login-page` (local only, Markdown) | the sprint branch | the sprint branch | squash merge by the agent |
 | `feat/CAT-42-login-page` (local only, Jira) | sprint/delivery branch | sprint/delivery branch | squash merge by the agent |
 
+Merged temporary working branches are automatically cleaned up after PR merges. `main`,
+`development` (if used), the default branch and other retained long-lived branches are never
+removed. Setup, migration and upgrades prefer GitHub's native setting with verified protection;
+if unsafe or unavailable, an approved scoped workflow is available. See [branch cleanup](github/BRANCH_CLEANUP.md).
+
 </details>
 
 <details>
@@ -287,10 +292,12 @@ Formatter and linter configs in each project enforce it.
 | [`AGENTS.template.md`](AGENTS.template.md) | The template every project's `AGENTS.md` is built from |
 | [`scrum/`](scrum) | Markdown templates for ideas, the backlog, the Kanban board and sprint files |
 | [`jira/`](jira) | Jira workflow, setup mappings, issue/evidence templates and verified cutover instructions |
+| [`github/`](github) | Safe merged-branch cleanup setup and optional scoped Actions fallback |
 | [`docker/`](docker) | Optional container publishing workflow, registry config, CI starter and deterministic tag helper |
 | [`templates/`](templates) | Project docs, README, CHANGELOG, PR template, editor settings and the commit hook |
 | [`languages/`](languages) | Style rules and formatter configs for each language |
 | [`tests/check-standards.sh`](tests/check-standards.sh) | Commit hook smoke tests (run with `sh tests/check-standards.sh`) |
+| [`tests/check-branch-cleanup.py`](tests/check-branch-cleanup.py) | Cleanup workflow guard and Git lease tests (run with `python3 -B tests/check-branch-cleanup.py`) |
 | [`tests/check-docker-tags.py`](tests/check-docker-tags.py) | Container version/tag helper tests (run with `python3 -B tests/check-docker-tags.py`) |
 | [`VERSION`](VERSION) · [`CHANGELOG.md`](CHANGELOG.md) | The current version of these standards, and what changed in each |
 

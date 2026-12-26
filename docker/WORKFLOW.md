@@ -31,6 +31,10 @@ reconcile its work, never overwrite/reset it. Require PRs, merge commits, review
 checks on both branches. Only `development` in the same repository may be promoted to main.
 Use a required PR check for that source restriction if native branch protection cannot express it.
 Prevent force pushes, direct pushes and branch deletion; agents open PRs and the user merges.
+Apply the shared merged-branch cleanup policy: integration PR heads (sprint/delivery) are disposable,
+but `development` must never be deleted after promotion to `main`. Verify that cleanup cannot remove
+either persistent branch before enabling it; for the scoped fallback allow `development` as the
+integration target, not main. Record the verified mechanism in project decisions.
 On initial setup the bootstrap commit/creation of branches is not a release. Keep publishing off
 until approval, protections, version/history and registry credentials are verified. Existing
 automation must not publish an accidental image during migration or branch creation.

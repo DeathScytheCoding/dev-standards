@@ -1,0 +1,79 @@
+# Fallback only. Prefer native GitHub cleanup with verified deletion restrictions.
+# Review configured integration targets and retained exceptions before installation.
+name: Clean up merged working branch
+on:
+  pull_request_target:
+    types: [closed]
+permissions: {}
+jobs:
+  cleanup:
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # For a non-container project keep main; for a container project use development.
+      CLEANUP_BASES: main
+      # Space-separated additional retained names, including legacy exceptions.
+      RETAINED_BRANCHES: 'main development'
+    steps:
+      # Trusted base-branch workflow only. Never check out or run PR-controlled code.
+      - name: Delete only the verified merged head
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import subprocess
+          import tempfile
+
+          with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as f:
+              event = json.load(f)
+          pr = event['pull_request']
+          repo = os.environ['GITHUB_REPOSITORY']
+          head = pr['head']['ref']
+          sha = pr['head']['sha']
+          retained = set(os.environ['RETAINED_BRANCHES'].split()) | {
+              'main', 'development', event['repository']['default_branch']
+          }
+          if (pr.get('merged') is not True or
+              (pr['head'].get('repo') or {}).get('full_name') != repo or
+              pr['base']['repo']['full_name'] != repo or
+              pr['base']['ref'] not in os.environ['CLEANUP_BASES'].split() or
+              head in retained or head == pr['base']['ref'] or
+              not re.fullmatch(r'(?:sprint|delivery)/[0-9]{2,}-[a-z0-9]+(?:-[a-z0-9]+)*', head) or
+              not re.fullmatch(r'[0-9a-f]{40}', sha)):
+              print('Not an eligible merged working branch; retained.')
+              raise SystemExit(0)
+
+          # Do not strand another open PR using this branch as head or base.
+          pages = json.loads(subprocess.check_output([
+              'gh', 'api', '--paginate', '--slurp',
+              f'repos/{repo}/pulls?state=open&per_page=100'
+          ], text=True))
+          for page in pages:
+              for other in page:
+                  if any((other[side].get('repo') or {}).get('full_name') == repo and
+                         other[side]['ref'] == head for side in ('head', 'base')):
+                      print('An open PR depends on this branch; retained.')
+                      raise SystemExit(0)
+
+          # A Git lease compares the current remote SHA atomically with the merged
+          # PR head. A branch with new commits cannot be deleted by a stale event.
+          ref = 'refs/heads/' + head
+          remote = os.environ['GITHUB_SERVER_URL'] + '/' + repo + '.git'
+          auth = base64.b64encode(('x-access-token:' + os.environ['GH_TOKEN']).encode()).decode()
+          print('::add-mask::' + auth, flush=True)
+          env = dict(os.environ, GIT_CONFIG_COUNT='1',
+                     GIT_CONFIG_KEY_0='http.extraheader',
+                     GIT_CONFIG_VALUE_0='AUTHORIZATION: basic ' + auth)
+          with tempfile.TemporaryDirectory() as directory:
+              subprocess.run(['git', 'init', '-q', directory], check=True)
+              subprocess.run(['git', '-C', directory, 'push',
+                              '--force-with-lease=' + ref + ':' + sha,
+                              remote, ':' + ref], env=env, check=True)
+          PY

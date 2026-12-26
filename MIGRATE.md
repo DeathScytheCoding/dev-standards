@@ -75,6 +75,10 @@ Ask everything in one message, and wait for the answers. Show what you found in 
     the user. Follow `<standards>/docker/WORKFLOW.md`; never overwrite an existing development
     branch or enable publishing during unapproved migration.
 
+12. For GitHub, follow `<standards>/github/BRANCH_CLEANUP.md`: inventory branch retention, open PRs,
+    current cleanup settings and permissions; confirm the retained branches and proposed mechanism.
+    Include any necessary workflow or settings in the approved migration. Do not delete existing branches.
+
 ## 4. Create past tags (if approved)
 
 For each past version the user approved: `git tag -a vX.Y.Z <commit> -m "vX.Y.Z"` and push it.
@@ -192,6 +196,11 @@ switch the backend and install Jira docs/config. Review the final diff and run c
 the Jira handoff/PR template with the migration audit and historical evidence links. Do not run
 the Markdown checkpoint or recreate a planning file after the cutover commit. No actual Jira
 planning starts until the user merges; suspend on failure and keep the old backend authoritative.
+
+Include the approved branch cleanup mechanism in the migration; install the scoped workflow only
+if native cleanup cannot be safely used. Activate and verify after the migration PR is merged and
+retained branches are protected, including development for a new registry profile. Record the
+mechanism, retained branches, verification and any pending admin steps in `docs/DECISIONS.md`.
 
 Extra rules for this sprint:
 
