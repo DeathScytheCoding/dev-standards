@@ -2,6 +2,15 @@
 
 All changes to dev-standards. Each version lists the files that changed, so `UPGRADE.md` knows what to update in projects.
 
+## [1.4.1] - 2026-12-26
+
+### Fixed
+
+- skipped stable container builds, pushes, latest updates and release creation when main's SemVer is unchanged; rejected invalid or decreasing versions
+- preserved nightly publication for internal-only development merges without artificially bumping the repository version
+- gated CI before the image build and corrected stable alias reconciliation when a later same-version merge follows a release
+- files: `AGENTS.template.md` (FIXED: scrum, versioning), `README.md`, `UPGRADE.md`, `docker/WORKFLOW.md`, `docker/CI.template.yml`, `docker/compute-tags.py`, `jira/WORKFLOW.md`, `tests/check-docker-tags.py`
+
 ## [1.4.0] - 2026-12-26
 
 ### Added

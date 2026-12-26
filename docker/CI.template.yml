@@ -57,9 +57,36 @@ jobs:
               with:
                   fetch-depth: 0
                   persist-credentials: false
+            - name: Decide whether to build and publish
+              id: release_gate
+              env:
+                  PREVIOUS_BRANCH_SHA: ${{ github.event.before }}
+                  SOURCE_SHA: ${{ github.sha }}
+                  TARGET_BRANCH: ${{ github.ref_name }}
+              run: |
+                  set -eu
+                  if [ "$TARGET_BRANCH" = main ]; then
+                      # Implement read-version.sh <git-ref> for the configured version source.
+                      # It must read the exact ref, return a plain SemVer, and fail on missing data.
+                      previous=$(sh scripts/read-version.sh "$PREVIOUS_BRANCH_SHA")
+                      candidate=$(sh scripts/read-version.sh "$SOURCE_SHA")
+                      metadata=$(python3 scripts/container-tags.py --branch main \
+                          --previous "$previous" --candidate "$candidate")
+                      publish=$(printf '%s' "$metadata" | python3 -c 'import json,sys; print(str(json.load(sys.stdin)["publish"]).lower())')
+                      if [ "$publish" = false ]; then
+                          echo "Stable version unchanged; no build, publication or alias update."
+                      fi
+                  elif [ "$TARGET_BRANCH" = development ]; then
+                      publish=true
+                  else
+                      exit 1
+                  fi
+                  echo "publish=$publish" >> "$GITHUB_OUTPUT"
             - name: Validate merged commit and build
+              if: steps.release_gate.outputs.publish == 'true'
               run: sh scripts/check-container.sh
             - name: Publish verified image and channel alias
+              if: steps.release_gate.outputs.publish == 'true'
               env:
                   # GHCR example. Adapt authentication for the chosen registry using CI secrets.
                   REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -69,7 +96,8 @@ jobs:
                   TARGET_BRANCH: ${{ github.ref_name }}
                   CI_RUN_ID: ${{ github.run_id }}
               # For main, use PREVIOUS_BRANCH_SHA to extract the prior stable version; for development,
-              # resolve the stable baseline from main. Implement docker login, version extraction and compute-tags.py calls,
+              # resolve the stable baseline from main. Recheck publish=true before any registry write.
+              # Implement docker login, version extraction and compute-tags.py calls,
               # immutable tag inspection, push, tip guard, alias/digest verification and evidence.
               # Must fail rather than skip an unimplemented capability.
               run: sh scripts/publish-container.sh
