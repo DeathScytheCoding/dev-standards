@@ -1,0 +1,55 @@
+# Copy as docs/jira/CONFIG.yml and fill from the actual Jira site, never from a guessed field ID.
+# No tokens, passwords, OAuth secrets or personal data belong here.
+schema_version: 1
+site_url: null
+cloud_id: null
+project_key: null
+project_id: null
+board_id: null
+
+# Map logical names to actual Jira IDs (status IDs, not transition IDs).
+# Discover the legal transition for each current issue at runtime.
+statuses:
+    proposed: null
+    ready: null
+    sprint_planned: null  # required for Scrum; not used for Kanban
+    in_progress: null
+    blocked: null
+    verify: null
+    ready_to_merge: null
+    done: null
+    deferred: null
+    dropped: null
+
+issue_types:
+    epic: null
+    story: null
+    task: null
+    bug: null
+    spike: null  # use task with a research label if Spike is not available
+    subtask: null
+
+# Jira system fields use their real field names; custom fields use discovered IDs.
+fields:
+    story_points: null  # required for Scrum; optional for Kanban
+    sprint: null  # required for Scrum
+    fix_versions: fixVersions
+    priority: priority
+    legacy_id: null  # optional custom field; otherwise store in description and a stable migration label
+    spec_references: null  # optional custom field; otherwise store in description
+
+# Map project priorities to actual Jira priority IDs.
+priorities:
+    P1: null
+    P2: null
+    P3: null
+
+# Kanban defaults for a solo developer, configurable with user approval.
+kanban:
+    in_progress_limit: 1
+    verification_limit: 2
+
+# Existing standards default to 20 points until three completed sprints establish capacity.
+scrum:
+    initial_capacity_points: 20
+    sprint_length_days: 14

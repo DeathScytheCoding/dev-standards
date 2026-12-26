@@ -19,6 +19,8 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 - **Languages and stack:** {{LANGUAGES_AND_FRAMEWORKS}}
 - **Version is stored in:** {{VERSION_LOCATION}}
 - **Repository:** {{REPO_URL}}
+- **Planning backend:** {{PLANNING_BACKEND}} (markdown or jira)
+- **Planning methodology:** {{PLANNING_METHOD}} (scrum or kanban; Markdown retains the Scrum process)
 
 ## Commands
 
@@ -39,7 +41,15 @@ and must follow it exactly. When a rule here conflicts with your own habits or d
 <!-- BEGIN FIXED: session-start -->
 ## Start of every session
 
-Do these in order before any other work:
+Do these in order before any other work.
+
+If the planning backend is Jira, read and follow `docs/jira/WORKFLOW.md` and `docs/jira/CONFIG.yml`
+instead of the Markdown-specific session, Scrum and release tagging steps below. Verify the
+connector and project mapping, reconcile pending changes and inspect current Jira work. The
+shared specification, decisions, Git, Definition of Done, review checks, style, testing and security rules still apply.
+A missing Jira connection is a blocker, not permission to rebuild the Markdown board.
+
+For Markdown projects:
 
 1. Read this file, then `docs/HANDOFF.md`, `docs/LESSONS.md`, `docs/KNOWN_ISSUES.md`, `docs/scrum/KANBAN.md`
    and the newest file in `docs/scrum/sprints/`. Read the parts of `docs/SPEC.md` and `docs/scrum/BACKLOG.md` that the current work touches.
@@ -50,7 +60,10 @@ Do these in order before any other work:
 
 ## End of every session
 
-Before you stop working, whenever a sprint branch exists:
+For Jira projects, follow the checkpoint and handoff requirements in `docs/jira/WORKFLOW.md`,
+including any pending/uncertain Jira updates. Do not mirror the board in a file.
+
+For Markdown projects, before you stop working, whenever a sprint branch exists:
 
 1. Add a row to the sprint file's **Checkpoints** table.
 2. Rewrite `docs/HANDOFF.md` so another agent, in any tool, can carry on without asking.
@@ -63,20 +76,24 @@ When no sprint branch exists, skip this: the newest sprint file's status already
 <!-- BEGIN FIXED: agent-rules -->
 ## Rules for agents
 
-- Only do work that belongs to an approved sprint item, or that the user asks for directly.
-- New ideas, bugs or improvements you notice go into `docs/scrum/IDEAS.md` as a one-line entry. Do not build them unasked.
+- Only do work that belongs to an approved sprint or delivery item, or that the user asks for directly.
+  In Jira mode, record and respect the issue and approved scope.
+- New ideas, bugs or improvements you notice go into `docs/scrum/IDEAS.md` in Markdown mode, or Jira as Proposed issues in Jira mode.
+  Do not build them unasked.
 - Ask the user before: adding a new dependency that was not in the sprint plan, deleting files you did not create in this sprint,
-  changing public interfaces, changing build or CI setup, or anything that cannot be undone.
+  changing public interfaces, changing build or CI setup, changing Jira administration or approved scope,
+  or anything that cannot be undone.
 - Ask only when a choice materially affects scope, what the user sees, security, stored data, or the spec.
   Otherwise choose the simplest option that follows the spec and this file, record it as a decision with Author `Agent`, and carry on.
 - `docs/SPEC.md` is authoritative. Never silently build something different from it: record a decision and update the spec in the same change.
 - Never fake completion. Do not stub, mock or hard-code something so it only looks done. If it cannot be done properly,
   split it, keep what works, and report exactly what is missing.
 - Report anything you could not check (a missing toolchain, no network, a UI you cannot see) in `docs/KNOWN_ISSUES.md`
-  and in your summary. Never claim a check passed unless you ran it and saw it pass.
+  and in your summary. In Jira mode report product bugs in Jira and local environment limitations in KNOWN_ISSUES.md.
+  Never claim a check passed unless you ran it and saw it pass.
 - Preserve history: add dated notes instead of erasing decisions, review outcomes, estimates or acceptance criteria.
 - Never commit secrets, keys, tokens, passwords or `.env` files.
-- Never commit to `main`. Never force-push `main` or any `sprint/` branch. Never rewrite history that has been pushed.
+- Never commit to `main`. Never force-push `main` or any `sprint/` or `delivery/` branch. Never rewrite history that has been pushed.
 - Never delete, move or rename an existing git tag.
 - Never add AI attribution to commits, PRs or files. No `Co-Authored-By` trailers, no "Generated with" lines, no emoji signatures.
   Commits and PRs must look like the user wrote them.
@@ -86,7 +103,13 @@ When no sprint branch exists, skip this: the newest sprint file's status already
 <!-- END FIXED: agent-rules -->
 
 <!-- BEGIN FIXED: scrum -->
-## Scrum process
+## Planning process
+
+Jira projects use `docs/jira/WORKFLOW.md` for Scrum or Kanban; Jira alone owns live planning,
+issue tracking and release status. Do not create IDEAS.md, BACKLOG.md, KANBAN.md or SPRINT_TEMPLATE.md
+in Jira mode. The following Scrum process applies to Markdown projects only.
+
+### Scrum process
 
 All planning lives in `docs/scrum/`:
 
@@ -164,9 +187,11 @@ Task branches stay local. Only `main` and `sprint/` branches are pushed.
 
 ### Definition of done
 
+This definition is shared by both backends; in Jira mode read the criteria from the issue.
+
 An item may leave **In progress** only when all of these are true:
 
-- Every acceptance criterion in the sprint file is met, as far as the agent can check it.
+- Every acceptance criterion in the sprint file (Markdown) or Jira issue (Jira) is met, as far as the agent can check it.
 - New or changed behaviour has tests, and a bug fix has a test that fails without the fix (where the project has tests).
 - The full test suite, formatter and linter pass.
 - Public functions, classes and modules you added or changed have doc comments.
@@ -229,13 +254,14 @@ Right after the review passes:
 | --- | --- | --- | --- | --- |
 | `main` | — | — | — | yes |
 | `sprint/NN-<summary>` | `main` | `main` | PR, merge commit, by the user only | yes |
-| `<type>/<title>` | the sprint branch | the sprint branch | squash merge, by the agent | no |
+| `delivery/NN-<summary>` (Jira Kanban) | `main` | `main` | PR, merge commit, by the user only | yes |
+| `<type>/<title>` (Markdown) / `<type>/<JIRA-KEY>-<title>` (Jira) | sprint/delivery branch | sprint/delivery branch | squash merge, by the agent | no |
 
-- `NN` is the two-digit sprint number, the same as the sprint file's.
+- `NN` is the two-digit sprint or delivery number, the same as its evidence record. Jira sprint IDs need not match NN.
 - `<summary>` and `<title>` are lowercase kebab-case, at most 5 words: `sprint/07-login-and-accounts`, `feat/login-page`, `fix/crash-on-empty-export`.
-- The task branch name is the backlog item title in kebab-case.
+- The task branch name is the backlog item title in kebab-case. In Jira mode prefix it with the exact uppercase issue key; the key does not count toward the five-word title limit.
 - Task branch types are the same as commit types: `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci`, `chore`.
-- A task branch never lives inside the sprint name (`sprint/07-login/feat-x` is not allowed).
+- A task branch never lives inside the sprint or delivery name (`sprint/07-login/feat-x` is not allowed).
 
 ## Commits
 
@@ -269,12 +295,12 @@ Title rules:
 - Add `!` before the colon for a breaking change: `feat!: new settings format`, `feat(api)!: new settings format`.
 - `<title>` names the thing, it does not describe the action. Write `feat: login page`, not `feat: add login page`.
   For fixes, name the problem that was fixed: `fix: crash on empty export`.
-- For squash commits of sprint items, the title is the backlog item title, lowercase except for proper nouns.
+- For squash commits of sprint or delivery items, the title is the backlog item title, lowercase except for proper nouns. In Jira mode suffix it with the exact Jira key, e.g. `feat: context folding (CAT-42)` (inside the 72-character limit); include keys in task-branch commits where practical.
 - At most 72 characters. No period at the end.
 
 Body rules:
 
-- Required on every squash commit and every commit made on a sprint branch. Optional on task-branch work commits.
+- Required on every squash commit and every commit made on a sprint or delivery branch. Optional on task-branch work commits.
 - One blank line after the title, then a bulleted list using `- `.
 - Each bullet starts with a lowercase past-tense verb: `added`, `changed`, `fixed`, `removed`, `moved`, `renamed`, `updated`.
 - One change per bullet, no period at the end, no other text in the body.
@@ -290,7 +316,7 @@ The `.githooks/commit-msg` hook checks this format. Keep it installed with `git 
 
 The project uses semantic versioning: `MAJOR.MINOR.PATCH`.
 
-From `1.0.0` on, for each sprint:
+From `1.0.0` on, for each sprint or delivery batch:
 
 - Any breaking change (`!` commits) → bump MAJOR, reset the others to 0.
 - Otherwise, any `feat` → bump MINOR, reset PATCH to 0.
@@ -308,7 +334,10 @@ written for a user of the project, not a developer.
 
 ## Releases and tags
 
-The user merges sprint PRs, so tags are made after the merge, in a later session.
+The user merges sprint/delivery PRs, so tags are made after the merge, in a later session.
+For Jira projects follow the release planning, prep and post-merge reconciliation in
+`docs/jira/WORKFLOW.md` instead of the Markdown tagging check below. Only mark a Jira version
+released once the matching GitHub release is confirmed and release gates pass.
 
 **Release tagging check** (every session start):
 
@@ -330,18 +359,18 @@ List any odd tags for the user instead. Mark GitHub releases of pre-release vers
 <!-- BEGIN FIXED: pull-requests -->
 ## Pull requests
 
-There is exactly one kind of PR: `sprint/NN-<summary>` into `main`, opened by the agent after the review passes, merged by the user.
+PRs into `main` come only from `sprint/NN-<summary>` or Jira Kanban `delivery/NN-<summary>`, opened by the agent after review passes, merged by the user.
 
 **Title:** `Sprint NN: <Sprint goal in title case> (vX.Y.Z)`.
-Leave out the version in brackets if the sprint has no release. Example: `Sprint 03: Login and Accounts (v1.3.0)`.
+For Jira Kanban use `Delivery NN: <Goal in title case> (vX.Y.Z)`. Leave out the version in brackets if there is no release. Example: `Sprint 03: Login and Accounts (v1.3.0)`.
 
 **Body:** use `.github/pull_request_template.md` exactly. Fill every section; write `None` for an empty section, never delete one.
 Remove the template's guidance comments.
-Write in plain, short sentences. No emoji, no marketing language, no AI attribution.
+For Jira projects list all associated Jira keys and links in the template and link the PR in each issue. Write in plain, short sentences. No emoji, no marketing language, no AI attribution.
 
 ## Sprint summary
 
-The summary given to the user in chat at hand-off:
+The summary given to the user in chat at hand-off (use Delivery NN in Kanban; include Jira board/sprint and issue links in Jira mode):
 
 ```
 Sprint NN — <goal> is ready for your review.
@@ -400,7 +429,7 @@ else
 - No magic numbers or strings: give them a named constant.
 - Never swallow errors. Handle them, or pass them up with context.
 - No commented-out code. No debug output left behind.
-- `TODO` comments must name a backlog item: `TODO(B-012): handle expired tokens`.
+- `TODO` comments must name a backlog item: `TODO(B-012): handle expired tokens` in Markdown mode or `TODO(CAT-42): handle expired tokens` in Jira mode.
 - Match the patterns already used in the project before adding a new one.
 <!-- END FIXED: style -->
 
@@ -426,10 +455,11 @@ else
 | --- | --- | --- |
 | `docs/SPEC.md` | What the project must do: requirements and acceptance criteria with IDs. Authoritative. | The agent, only with a decision, in the same change |
 | `docs/DECISIONS.md` | Every decision and user approval, as `D-` entries | Whenever a decision is made |
-| `docs/KNOWN_ISSUES.md` | Unresolved problems and environment limits, as `K-` entries | As soon as a problem is found, and when it changes |
+| `docs/KNOWN_ISSUES.md` | Unresolved problems and environment limits (Markdown); local environment limitations and evidence references (Jira), as `K-` entries | As soon as a problem is found, and when it changes |
 | `docs/LESSONS.md` | Landmines, pitfalls and dead ends | Every retrospective, and whenever something bites |
-| `docs/HANDOFF.md` | Where the current work stands | End of every session on a sprint branch |
-| `docs/scrum/` | Ideas, backlog, Kanban board, sprint plans | See "Scrum process" |
+| `docs/HANDOFF.md` | Where the current work stands | End of every session on a sprint or delivery branch |
+| `docs/scrum/` | Ideas, backlog, Kanban board, sprint plans (Markdown only) | See "Planning process" |
+| `docs/jira/` | Mapping, workflow, dated evidence and migration audit (Jira only); no live board | See Jira workflow |
 | `CHANGELOG.md` | What changed in each release, for users | Release prep |
 
 Never delete history from these files. Mark things superseded, resolved or done, with a date.

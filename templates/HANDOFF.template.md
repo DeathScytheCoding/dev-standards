@@ -3,11 +3,12 @@
 _Last updated: YYYY-MM-DDTHH:MM±HH:MM · Tool: {{AGENT_TOOL}} · Branch: {{CURRENT_BRANCH}}_
 
 Rewritten at the end of every working session, so the next session (in any tool) can carry on.
-History lives in the sprint file's checkpoints; this file only says where things stand now.
+History lives in the sprint/delivery evidence checkpoints; this file only says where things stand now.
+In Jira mode link the issue, board and sprint/batch, and record unconfirmed Jira operations below.
 
 ## Active task
 
-What is being worked on, with the backlog ID and sprint.
+What is being worked on, with the backlog ID or Jira key and sprint/delivery.
 
 ## Current state
 
@@ -24,6 +25,10 @@ What did not work in this task, and why. Lasting lessons also go in LESSONS.md.
 ## Next steps
 
 1. The exact next thing to do.
+
+## Pending Jira reconciliation (Jira mode only)
+
+- None. When pending, record issue/version/sprint ID, expected old value, desired value, timestamp and failure; verify before retry.
 
 ## Waiting on the user
 

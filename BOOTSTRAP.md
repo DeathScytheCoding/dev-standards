@@ -21,6 +21,10 @@ Ask everything in one message, and wait for the answers:
 4. Languages, frameworks and platforms (for example: PHP 8.3 with Laravel; Python 3.12 command-line tool).
 5. GitHub repository URL, if one exists already. If not, ask whether they want you to create one, and whether it is public or private.
 6. Their first ideas for the project, as rough as they like.
+7. Planning: Markdown (existing Scrum workflow) or Jira (Scrum or Kanban). Default to Markdown if the user
+   does not opt in. For Jira, confirm site/project/board, method and setup permission; follow
+   `<standards>/jira/WORKFLOW.md` setup and connector checks before creating project files.
+   If capability checks fail, ask whether to defer setup or use Markdown; do not silently change backend.
 
 Do not ask about anything you can decide from this file or the language notes.
 
@@ -38,7 +42,7 @@ For any language with no file there, read `<standards>/languages/generic.md` and
 
 ## 5. Create the files
 
-Create every file below. Replace every `{{PLACEHOLDER}}`; none may remain anywhere in the project when you finish.
+Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may remain anywhere in the project when you finish.
 
 | Project file | Made from |
 | --- | --- |
@@ -50,11 +54,16 @@ Create every file below. Replace every `{{PLACEHOLDER}}`; none may remain anywhe
 | `docs/KNOWN_ISSUES.md` | `<standards>/templates/KNOWN_ISSUES.template.md` |
 | `docs/LESSONS.md` | `<standards>/templates/LESSONS.template.md` |
 | `docs/HANDOFF.md` | `<standards>/templates/HANDOFF.template.md`, filled for this first session |
-| `docs/scrum/IDEAS.md` | `<standards>/scrum/IDEAS.template.md`, with the user's ideas from step 2 added |
-| `docs/scrum/BACKLOG.md` | `<standards>/scrum/BACKLOG.template.md` |
-| `docs/scrum/KANBAN.md` | `<standards>/scrum/KANBAN.template.md` |
-| `docs/scrum/SPRINT_TEMPLATE.md` | `<standards>/scrum/SPRINT.template.md`, copied unchanged |
-| `docs/scrum/sprints/.gitkeep` | empty file |
+| `docs/scrum/IDEAS.md` (Markdown only) | `<standards>/scrum/IDEAS.template.md`, with the user's ideas from step 2 added |
+| `docs/scrum/BACKLOG.md` (Markdown only) | `<standards>/scrum/BACKLOG.template.md` |
+| `docs/scrum/KANBAN.md` (Markdown only) | `<standards>/scrum/KANBAN.template.md` |
+| `docs/scrum/SPRINT_TEMPLATE.md` (Markdown only) | `<standards>/scrum/SPRINT.template.md`, copied unchanged |
+| `docs/scrum/sprints/.gitkeep` (Markdown only) | empty file |
+| `docs/jira/CONFIG.yml` (Jira only) | `<standards>/jira/CONFIG.template.yml`, filled and verified against the site |
+| `docs/jira/WORKFLOW.md` (Jira only) | `<standards>/jira/WORKFLOW.md`, copied unchanged |
+| `docs/jira/ISSUE_TEMPLATES.md` (Jira only) | `<standards>/jira/ISSUE_TEMPLATES.md` |
+| `docs/jira/DELIVERY.template.md` (Jira only) | `<standards>/jira/DELIVERY.template.md` |
+| `docs/jira/deliveries/.gitkeep` (Jira only) | empty file |
 | `.github/pull_request_template.md` | `<standards>/templates/pull_request_template.md`, copied unchanged |
 | `.editorconfig` | `<standards>/templates/editorconfig`, plus any lines the language notes add |
 | `.gitattributes` | `<standards>/templates/gitattributes` |
@@ -66,7 +75,7 @@ Create every file below. Replace every `{{PLACEHOLDER}}`; none may remain anywhe
 Rules for `AGENTS.md`:
 
 - Copy every `FIXED` section exactly, character for character, including its `BEGIN` and `END` marker comments.
-- Fill every `FILL` section for this project and keep its markers.
+- Fill every `FILL` section for this project and keep its markers. Set planning backend/methodology to the approved pair. Do not create Markdown planning files for Jira mode.
 - In the `language-style` section, paste the "Rules for AGENTS.md" part of each language note you read, one `###` heading per language.
 - Set `{{STANDARDS_VERSION}}` to the contents of `<standards>/VERSION`.
 - Fill the commands table with real commands that work in this project. Write `none` only if a task truly does not apply.
@@ -91,7 +100,8 @@ All of these must pass before you commit:
 
 1. The install, format, lint and test commands from `AGENTS.md` all run without errors.
 2. `grep -rn "{{" .` (excluding dependency folders) finds no leftover placeholders.
-3. The hook rejects a bad message and accepts a good one:
+3. Jira mode: verify resolved IDs and all required capabilities, no secret config or active Markdown planning files.
+4. The hook rejects a bad message and accepts a good one:
 
    ```
    printf 'bad message\n' > /tmp/msg-bad && .githooks/commit-msg /tmp/msg-bad      # must fail
@@ -107,7 +117,7 @@ chore: project setup
 
 - added AGENTS.md from dev-standards v<version>
 - added formatter, linter and test setup
-- added scrum, changelog and lessons docs
+- added planning, changelog and lessons docs
 - added commit message hook
 ```
 
@@ -115,7 +125,12 @@ Adjust the bullets to what you actually added. Push `main` if there is a remote.
 
 ## 8. Build the first backlog
 
-Follow "Scrum process → 1. Backlog" in the new `AGENTS.md` using the ideas in `docs/scrum/IDEAS.md`,
+For Jira: follow docs/jira/WORKFLOW.md, create deduplicated Proposed issues directly from the
+user's ideas, and show them with the spec for approval. Record the approvals. After approval, follow
+the appropriate Scrum or Kanban planning procedure for the first delivery; never create
+IDEAS.md, BACKLOG.md, KANBAN.md or SPRINT_TEMPLATE.md.
+
+For Markdown: follow "Scrum process → 1. Backlog" in the new `AGENTS.md` using the ideas in `docs/scrum/IDEAS.md`,
 adding each item to Proposed on `docs/scrum/KANBAN.md` with its spec references.
 Show the user the spec and the backlog together for approval.
 There is no sprint branch yet, so do not commit the backlog now: it is committed with the sprint 01 plan.
@@ -124,5 +139,5 @@ When the user approves the backlog, follow "Scrum process → 2. Sprint planning
 
 ## 9. Tell the user
 
-Give a short summary: what was created, the commands for the project, and that the backlog (or sprint 01 plan)
+Give a short summary: what was created, the commands for the project, and that the backlog (or first sprint/delivery plan)
 is waiting for their approval. Then delete `<standards>`.

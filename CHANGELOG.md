@@ -2,6 +2,25 @@
 
 All changes to dev-standards. Each version lists the files that changed, so `UPGRADE.md` knows what to update in projects.
 
+## [1.4.0] - 2026-12-26
+
+### Added
+
+- optional Jira planning backend with Scrum sprints or Kanban delivery batches, native issue tracking and Jira version management
+- connector-first workflow with capability checks, approved REST fallback, scoped mappings, issue templates, dated evidence, retry/reconciliation and approval gates
+- Jira issue keys in squash commits, branches and PR references; Kanban delivery branch commit rules
+- verified, repeatable migration and user-approved cutover that removes obsolete active Markdown planning files, preserves legacy IDs, Git history, historical reviews/retros and technical documentation
+- files: `jira/WORKFLOW.md`, `jira/CONFIG.template.yml`, `jira/ISSUE_TEMPLATES.md`, `jira/DELIVERY.template.md`, `jira/MIGRATION.md` (all new)
+
+### Changed
+
+- existing projects keep Markdown Scrum unless the user explicitly enables Jira; outage handling never creates a stale parallel backlog
+- Jira issues are Done only after verified merge and acceptance; Jira releases are finalized only after the matching GitHub release and release gates are confirmed
+- files: `AGENTS.template.md` (FILL: project; FIXED: session-start, agent-rules, scrum, git, versioning, pull-requests, style, docs),
+  `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `README.md`, `scrum/SPRINT.template.md`,
+  `templates/HANDOFF.template.md`, `templates/KNOWN_ISSUES.template.md`, `templates/pull_request_template.md`, `templates/hooks/commit-msg`
+- added `tests/check-standards.sh` for commit hook regression checks across Markdown and Jira delivery branches
+
 ## [1.3.1] - 2026-12-18
 
 ### Changed

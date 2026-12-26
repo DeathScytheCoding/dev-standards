@@ -13,23 +13,50 @@ In these steps, `<standards>` means the temporary folder you cloned dev-standard
 
 ## 2. Plan it
 
-If a sprint is in progress (status `In progress` or `In review`), finish it first, or ask the user whether to add the
-upgrade as an item to that sprint.
+For v1.4.0 or later, ask whether to keep Markdown Scrum or enable Jira Scrum/Kanban if not already
+using Jira. Default to the current backend; a standards upgrade never switches it automatically.
+To enable Jira, first read `<standards>/jira/WORKFLOW.md` and `<standards>/jira/MIGRATION.md`;
+include the dry-run survey, connector checks, mapping, import and exact removal/archival plan.
+Wait for all active delivery or unmerged PR work to finish before starting a backend cutover.
 
-Otherwise, run the upgrade as its own sprint `sprint/NN-standards-v<new version>` (dots become hyphens: `sprint/09-standards-v1-3-0`) with one item,
-`Dev standards v<new version>` (type `chore`), plus a `style` item if formatting rules changed.
-Follow "Scrum process → 2. Sprint planning" in the project's `AGENTS.md`, and wait for approval.
-In the plan, list every change the project will see.
+If a sprint or delivery is in progress, finish it first, or ask the user whether to add the
+upgrade as an item to that delivery (except a backend switch). Otherwise plan the upgrade as follows:
+
+- Markdown: own sprint `sprint/NN-standards-v<new version>` (dots become hyphens:
+  `sprint/09-standards-v1-3-0`), with a `chore` item `Dev standards v<new version>` and a
+  `style` item if formatting rules changed. Follow the project's existing Scrum process.
+- Jira: approved Jira sprint item or Kanban delivery using the existing workflow. Do not create
+  a Markdown sprint or change backend unexpectedly.
+
+In the plan list every change the project will see. A Jira cutover uses the existing backend for
+the upgrade itself and must include the approved cutover steps before any Jira writes or cleanup.
+Stop and wait for approval before implementation. An existing project on the current version can
+use the same approved cutover procedure without bumping the standards version again.
 
 ## 3. Apply it
 
 1. In `AGENTS.md`, replace each `FIXED` section with the one from the new template, exactly.
 2. Keep every `FILL` section. If the new template adds a `FILL` section, fill it for this project.
    If it renames or removes one, move its content to the right place and tell the user.
-3. Update the version marker.
+3. Fill the new planning backend/methodology fields. Keep Markdown Scrum during an upgrade
+   that will cut over to Jira; activate Jira only in the final verified migration commit.
+   Update the version marker.
 4. Update the project's copies of changed files listed in the changelog (`SPRINT_TEMPLATE.md`, the PR template,
    the commit hook, `.editorconfig`, language configs and so on). If the project's copy was changed on purpose,
    show the user both versions and ask which to keep.
+   Templates are backend-specific: do not reinstall removed Markdown planning files or a
+   Markdown sprint template for Jira projects. Update Jira workflow and template copies
+   while preserving the project's verified CONFIG.yml mapping; do not copy the blank config over it.
 5. If language rules changed, update the `language-style` section and the matching configs, and reformat the code in a separate `style` item.
 
 Then review, retro and hand off as usual. Upgrades normally make no release.
+
+For an approved Jira switch, follow `jira/MIGRATION.md` in the standards repo to import and
+verify existing planning and release records, and obtain approval of the reconciliation. Complete
+the upgrade's review, retro and checkpoints on the existing branch while the old planning files
+still exist. Then remove active Markdown
+planning files and archive completed evidence including this delivery. Install the Jira files,
+update AGENTS.md's backend and methodology in the final cutover commit, and review the final
+diff again. Open the PR with the audit and evidence links; use the new handoff template but do not
+run a Markdown checkpoint after the files are removed. Keep planning frozen until the user merges
+the PR; if the cutover fails, preserve the legacy source of truth and report the partial import.

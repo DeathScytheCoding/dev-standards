@@ -1,5 +1,7 @@
 # Sprint NN: <Goal in Title Case>
 
+<!-- Markdown backend only. Jira projects use docs/jira/DELIVERY.template.md for dated evidence. -->
+
 | Field | Value |
 | --- | --- |
 | Status | Planned |

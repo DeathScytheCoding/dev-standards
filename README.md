@@ -52,6 +52,24 @@ The same prompt works for every case. The agent picks the right path:
 > After setup the project never needs this repo again. Every agent reads the project's own `AGENTS.md`,
 > until the standards change and you paste the prompt again to upgrade.
 
+### Choose a planning backend
+
+- **Markdown (default):** the existing repo-based Scrum process, no external connection required.
+- **Jira Scrum:** native Jira backlog, issues, sprint planning, reviews and versions.
+- **Jira Kanban:** continuous prioritization, WIP limits and approved delivery batches without time-boxed sprints.
+
+Jira Cloud can be used for issue tracking and release planning. Connect an authorized Atlassian
+Jira MCP server (or an equivalent client) in the coding agent, and confirm the project, board and
+field mappings. The agent discovers its capabilities, not all clients expose the same operations.
+Use an authorized Jira REST API client for missing operations where permitted; otherwise stop and
+report the missing capability. GitHub for Jira can link development activity using issue keys.
+See [Jira workflow](jira/WORKFLOW.md) and [migration/cutover](jira/MIGRATION.md).
+
+Jira is the exclusive source of truth for live planning when enabled. Existing projects are not
+automatically switched. After a verified import and user-approved cutover PR, remove the active
+Markdown planning files, keeping Git history and historical sprint evidence. No dual backlog
+or automatic Markdown fallback if the connector is down.
+
 ### Day-to-day prompts
 
 Once a project is set up, short prompts are enough:
@@ -60,11 +78,16 @@ Once a project is set up, short prompts are enough:
 | --- | --- |
 | Add ideas | `Add these ideas to the backlog: ...` |
 | Start the next sprint | `Plan the next sprint.` |
+| Kanban work | `Plan the next delivery batch from Jira.` |
+| Report an issue | `Record this bug and propose acceptance criteria.` |
+| Plan a release | `Review the target Jira version and blockers.` |
 | Approve a plan | `Sprint plan approved, start the sprint.` |
 | Approve a plan's open questions | `Approved, all questions as recommended.` |
 | Pick up where the last session stopped | `Continue.` |
 
 ## What a project gets
+
+Markdown backend layout (Jira projects use the same core docs but a different planning folder):
 
 ```text
 your-project/
@@ -88,7 +111,25 @@ your-project/
         └── sprints/           one plan, checkpoint log, review and retro per sprint
 ```
 
+For Jira-enabled projects, the `docs/scrum/` live planning folder is replaced with:
+
+```text
+docs/jira/
+├── CONFIG.yml              non-secret site/project/board and field mappings
+├── WORKFLOW.md             agent rules for Scrum/Kanban, issue tracking and releases
+├── ISSUE_TEMPLATES.md      standardized Jira issue contents
+├── DELIVERY.template.md   dated approval, review and evidence format
+├── MIGRATION.md            optional one-time migration audit
+└── deliveries/            dated checkpoints, evidence and retrospectives
+```
+
+Past sprint records are preserved in a historical archive; product bugs and current work live in Jira.
+
 ## How work flows
+
+The diagram below shows Markdown Scrum. Jira Scrum follows the same approval and review gates in Jira;
+Kanban substitutes a delivery batch for the sprint. Jira Done requires a verified merge and acceptance,
+and Jira versions are released only after the matching GitHub release is confirmed.
 
 ```mermaid
 flowchart TD
@@ -124,9 +165,11 @@ flowchart TD
 
 | Branch | Comes from | Merges into | How |
 | --- | --- | --- | --- |
-| `main` | | | only through sprint PRs |
+| `main` | | | only through sprint/delivery PRs |
 | `sprint/07-login-and-accounts` | `main` | `main` | PR with a merge commit, merged by you |
-| `feat/login-page` (local only) | the sprint branch | the sprint branch | squash merge by the agent |
+| `delivery/07-login-and-accounts` (Jira Kanban) | `main` | `main` | PR with a merge commit, merged by you |
+| `feat/login-page` (local only, Markdown) | the sprint branch | the sprint branch | squash merge by the agent |
+| `feat/CAT-42-login-page` (local only, Jira) | sprint/delivery branch | sprint/delivery branch | squash merge by the agent |
 
 </details>
 
@@ -144,7 +187,8 @@ feat(auth): login page
 ```
 
 Types: `feat` `fix` `refactor` `perf` `style` `docs` `test` `build` `ci` `chore`. The scope is optional.
-The commit hook enforces the format and rejects AI attribution lines.
+The commit hook enforces the format and rejects AI attribution lines. In Jira mode append the exact key
+to the squash title (e.g. `feat(auth): login page (CAT-42)`) and include issue links in the delivery PR.
 
 </details>
 
@@ -181,7 +225,7 @@ Formatter and linter configs in each project enforce it.
 <details>
 <summary><b>How agents behave</b></summary>
 
-- Only work on approved sprint items; new ideas go to `IDEAS.md`.
+- Only work on approved sprint or delivery items; new ideas go to `IDEAS.md` in Markdown mode or Proposed Jira issues.
 - Ask about scope, security, data and the spec. Decide small things and record the decision.
 - Never fake completion, never claim a check passed without running it, never commit secrets.
 - Never commit to `main`, never force-push, never merge the PR.
@@ -221,9 +265,11 @@ Formatter and linter configs in each project enforce it.
 | [`MIGRATE.md`](MIGRATE.md) | Converting an existing project, including the version and tag audit and old planning files |
 | [`UPGRADE.md`](UPGRADE.md) | Moving a project to a newer version of these standards |
 | [`AGENTS.template.md`](AGENTS.template.md) | The template every project's `AGENTS.md` is built from |
-| [`scrum/`](scrum) | Templates for ideas, the backlog, the Kanban board and sprint files |
+| [`scrum/`](scrum) | Markdown templates for ideas, the backlog, the Kanban board and sprint files |
+| [`jira/`](jira) | Jira workflow, setup mappings, issue/evidence templates and verified cutover instructions |
 | [`templates/`](templates) | Project docs, README, CHANGELOG, PR template, editor settings and the commit hook |
 | [`languages/`](languages) | Style rules and formatter configs for each language |
+| [`tests/check-standards.sh`](tests/check-standards.sh) | Commit hook smoke tests (run with `sh tests/check-standards.sh`) |
 | [`VERSION`](VERSION) · [`CHANGELOG.md`](CHANGELOG.md) | The current version of these standards, and what changed in each |
 
 ## Defaults worth checking

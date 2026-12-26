@@ -65,6 +65,10 @@ Ask everything in one message, and wait for the answers. Show what you found in 
    migration should wait. Migrating from `main` while the real plan lives on another branch would lose it.
 8. Anything you could not work out yourself, such as the one-line description or how to run the project.
 9. Any ideas they want in the backlog straight away.
+10. Planning backend: keep the existing Markdown Scrum workflow, or enable Jira with Scrum or Kanban.
+    For Jira, survey and dry-run the import using `<standards>/jira/MIGRATION.md`.
+    Confirm site, project, board, mappings/capabilities and exact removal/archival plan; wait for approval.
+    Do not modify Jira, remove files, or enable the integration before these gates.
 
 ## 4. Create past tags (if approved)
 
@@ -75,6 +79,10 @@ These tags point at commits already on the default branch, so no branch changes.
 If the user approved renaming the default branch to `main`, do it now (or give them the steps), before creating the sprint branch.
 
 ## 5. Plan the migration sprint
+
+For a Jira opt-in, this migration sprint still uses the original/Markdown planning process as a
+temporary staging mechanism. Include the Jira import, verification and cleanup in approved scope;
+do not start using Jira as the live backend before the verified cutover PR is merged.
 
 1. Work out the sprint number `NN`: if the old planning files number their sprints, use the next number after the highest one;
    otherwise this is sprint `01`.
@@ -96,6 +104,11 @@ If the user approved renaming the default branch to `main`, do it now (or give t
    | Test setup | `test` | only if the project has no tests: framework, one passing test, test command |
    | README layout | `docs` | rewrite `README.md` into the dev-standards layout, keeping all its real content |
    | Changelog | `docs` | create `CHANGELOG.md`; add a section for each tagged version found, with what can be learned from tags, releases and commits; write `Earlier changes were not recorded.` where history is missing |
+
+   If Jira is approved, include a further `chore` item: Jira cutover (migration inventory, verified import,
+   evidence preservation and active planning file removal). Stage the mapping without treating the
+   migration's own temporary bookkeeping as product backlog. Keep the migration review as evidence,
+   not as a fake active Jira sprint.
 
 5. The migration normally makes no release, because nothing a user would notice changes. Say so in the plan.
 6. In the plan, list every old planning file and exactly where its content will go.
@@ -155,8 +168,19 @@ Rules for converting:
 
 ## 6. Do the sprint
 
-Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. Then follow the new `AGENTS.md` as normal:
+Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. Use Markdown during this migration
+sprint (even if Jira was selected for future work). Follow the new `AGENTS.md` as normal:
 task branches, squash merges, review, retro, hand-off.
+
+For an approved Jira cutover, follow `<standards>/jira/MIGRATION.md` after conversion.
+The original sources (including any pre-conversion files) must be identified in the import audit.
+Verify the import and obtain removal approval, then complete review/retro/checkpoint and record
+migration results while the temporary planning files exist. Make the final cutover commit on the
+migration branch: archive historical evidence including this sprint, remove obsolete live files,
+switch the backend and install Jira docs/config. Review the final diff and run checks again; use
+the Jira handoff/PR template with the migration audit and historical evidence links. Do not run
+the Markdown checkpoint or recreate a planning file after the cutover commit. No actual Jira
+planning starts until the user merges; suspend on failure and keep the old backend authoritative.
 
 Extra rules for this sprint:
 

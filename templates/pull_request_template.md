@@ -4,6 +4,12 @@
 
 <!-- One or two sentences from the sprint file. -->
 
+## Jira issues
+
+<!-- Jira mode: keys with links, associated evidence/PR or sprint/batch; Markdown mode: None. -->
+
+- None
+
 ## Version
 
 <!-- vX.Y.Z, and the reason for the bump (for example: MINOR, new features). Or: No release. -->
@@ -28,7 +34,7 @@
 
 ## Needs your verification
 
-<!-- Items still in Verify on KANBAN.md, each with the exact steps to check it. -->
+<!-- Items still in Verify in Jira or on KANBAN.md, each with the exact steps to check it. -->
 
 - None
 
