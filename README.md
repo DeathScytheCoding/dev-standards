@@ -67,7 +67,9 @@ See [Jira workflow](jira/WORKFLOW.md) and [migration/cutover](jira/MIGRATION.md)
 
 Jira is the exclusive source of truth for live planning when enabled. Existing projects are not
 automatically switched. After a verified import and user-approved cutover PR, remove the active
-Markdown planning files, keeping Git history and historical sprint evidence. No dual backlog
+Markdown planning files, keeping Git history and historical sprint evidence. During migration the
+agent proposes meaningful epics, assigns related backlog issues after approval, and leaves
+standalone work unassigned rather than creating one-item or catch-all epics. No dual backlog
 or automatic Markdown fallback if the connector is down.
 
 ### Registry-publishing Docker applications

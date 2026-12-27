@@ -67,7 +67,8 @@ Ask everything in one message, and wait for the answers. Show what you found in 
 9. Any ideas they want in the backlog straight away.
 10. Planning backend: keep the existing Markdown Scrum workflow, or enable Jira with Scrum or Kanban.
     For Jira, survey and dry-run the import using `<standards>/jira/MIGRATION.md`.
-    Confirm site, project, board, mappings/capabilities and exact removal/archival plan; wait for approval.
+    Confirm site, project, board, mappings/capabilities, proposed meaningful epics with their child
+    source items and unassigned work, and exact removal/archival plan; wait for approval.
     Do not modify Jira, remove files, or enable the integration before these gates.
 11. Docker: if applicable, ask whether to enable registry publishing (or retain existing settings).
     If opted in, inventory existing development/main branches, Dockerfile, CI, image tags/digests
@@ -114,8 +115,8 @@ do not start using Jira as the live backend before the verified cutover PR is me
    | README layout | `docs` | rewrite `README.md` into the dev-standards layout, keeping all its real content |
    | Changelog | `docs` | create `CHANGELOG.md`; add a section for each tagged version found, with what can be learned from tags, releases and commits; write `Earlier changes were not recorded.` where history is missing |
 
-   If Jira is approved, include a further `chore` item: Jira cutover (migration inventory, verified import,
-   evidence preservation and active planning file removal). Stage the mapping without treating the
+   If Jira is approved, include a further `chore` item: Jira cutover (migration inventory, proposed
+   epic grouping, verified import and parent membership, evidence preservation and active planning file removal). Stage the mapping without treating the
    migration's own temporary bookkeeping as product backlog. Keep the migration review as evidence,
    not as a fake active Jira sprint.
 

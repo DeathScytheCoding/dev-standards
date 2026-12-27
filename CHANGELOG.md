@@ -9,6 +9,8 @@ All changes to dev-standards. Each version lists the files that changed, so `UPG
 - automatic cleanup for merged sprint/delivery branches on GitHub; retain main, development, the default branch and approved long-lived branches
 - native GitHub deletion with verified protection preferred; optional scoped, lease-checked Actions fallback when native cleanup cannot be safely enabled
 - branch inventory, approval, verification and follow-up during bootstrap, migration and upgrade; no retrospective branch sweeps
+- Jira migration now proposes meaningful multi-issue epics, reuses matching epics, leaves standalone items unassigned, and verifies approved Jira parent relationships without double-counting work; includes a reviewed epic-grouping option for already migrated Jira backlogs
+- files: `jira/MIGRATION.md`, `jira/WORKFLOW.md`, `jira/ISSUE_TEMPLATES.md`
 - files: `github/BRANCH_CLEANUP.md`, `github/cleanup-merged-branches.template.yml`, `tests/check-branch-cleanup.py` (new); `AGENTS.template.md` (FIXED: git), `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `README.md`, `docker/WORKFLOW.md`
 
 ## [1.4.1] - 2026-12-26

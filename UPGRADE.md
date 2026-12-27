@@ -19,8 +19,13 @@ For Docker projects, also ask whether to keep local-only builds or explicitly en
 publishing, with registry, image visibility, custom prerelease wording and CI setup. Keep any
 existing approved container settings unless the user requests a change.
 To enable Jira, first read `<standards>/jira/WORKFLOW.md` and `<standards>/jira/MIGRATION.md`;
-include the dry-run survey, connector checks, mapping, import and exact removal/archival plan.
+include the dry-run survey, connector checks, proposed epic grouping and unassigned work, mapping,
+import and exact removal/archival plan.
 Wait for all active delivery or unmerged PR work to finish before starting a backend cutover.
+For a project already using Jira, an upgrade can include an owner-approved review of previously
+imported backlog work for missing meaningful epics: use current Jira records, reuse existing epics,
+propose child membership and unassigned items, then verify the approved changes. Do not re-import
+issues, restore legacy Markdown planning files, or automatically reparent existing work.
 
 If a sprint or delivery is in progress, finish it first, or ask the user whether to add the
 upgrade as an item to that delivery (except a backend switch). Otherwise plan the upgrade as follows:
