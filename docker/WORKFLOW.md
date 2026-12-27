@@ -53,6 +53,15 @@ References:
 - https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
 - https://docs.docker.com/build/ci/github-actions/manage-tags-labels/
 
+Apply the shared CI efficiency policy (`docs/CI.md` in the project): use the same local and
+CI checks before pushing, PR validation only on integration/promotion PRs, cancel outdated
+PR validation (never the separate publication queue), configure project-specific dependency/
+BuildKit caches and keep required platform checks. Consider skipping heavy PR checks only for
+verified non-runtime docs changes; always validate promotion source, version and dev-head
+evidence where required. Never skip the approved development prerelease publication or main
+version gate based on path filters. Reuse verified artifacts within the publication run where
+feasible rather than rebuilding the same image twice.
+
 ## 2. Branching and delivery
 
 | Branch | From | Merge destination | Merge owner |

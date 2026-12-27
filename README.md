@@ -72,6 +72,13 @@ agent proposes meaningful epics, assigns related backlog issues after approval, 
 standalone work unassigned rather than creating one-item or catch-all epics. No dual backlog
 or automatic Markdown fallback if the connector is down.
 
+### Efficient GitHub CI
+
+Agents run applicable local checks before pushing. PR validation runs once per revision,
+cancels outdated PR runs, uses locked dependency caches and skips expensive checks only for
+verified documentation-only changes. Linux is the default; retain platform-specific coverage
+where needed. See [CI efficiency](github/CI.md). Publishing remains separate from cancelable checks.
+
 ### Registry-publishing Docker applications
 
 Docker projects can opt into a two-branch publishing profile with any supported OCI registry.
@@ -294,11 +301,12 @@ Formatter and linter configs in each project enforce it.
 | [`AGENTS.template.md`](AGENTS.template.md) | The template every project's `AGENTS.md` is built from |
 | [`scrum/`](scrum) | Markdown templates for ideas, the backlog, the Kanban board and sprint files |
 | [`jira/`](jira) | Jira workflow, setup mappings, issue/evidence templates and verified cutover instructions |
-| [`github/`](github) | Safe merged-branch cleanup setup and optional scoped Actions fallback |
+| [`github/`](github) | Safe merged-branch cleanup and CI efficiency policy, generic validation starter and docs classifier |
 | [`docker/`](docker) | Optional container publishing workflow, registry config, CI starter and deterministic tag helper |
 | [`templates/`](templates) | Project docs, README, CHANGELOG, PR template, editor settings and the commit hook |
 | [`languages/`](languages) | Style rules and formatter configs for each language |
 | [`tests/check-standards.sh`](tests/check-standards.sh) | Commit hook smoke tests (run with `sh tests/check-standards.sh`) |
+| [`tests/check-ci-classifier.py`](tests/check-ci-classifier.py) | Docs classifier regression tests (run with `python3 -B tests/check-ci-classifier.py`) |
 | [`tests/check-branch-cleanup.py`](tests/check-branch-cleanup.py) | Cleanup workflow guard and Git lease tests (run with `python3 -B tests/check-branch-cleanup.py`) |
 | [`tests/check-docker-tags.py`](tests/check-docker-tags.py) | Container version/tag helper tests (run with `python3 -B tests/check-docker-tags.py`) |
 | [`VERSION`](VERSION) · [`CHANGELOG.md`](CHANGELOG.md) | The current version of these standards, and what changed in each |

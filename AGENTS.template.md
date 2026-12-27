@@ -105,6 +105,12 @@ When no sprint branch exists, skip this: the newest sprint file's status already
 - Never add AI attribution to commits, PRs or files. No `Co-Authored-By` trailers, no "Generated with" lines, no emoji signatures.
   Commits and PRs must look like the user wrote them.
 - Prove your work by running it. Run tests, the formatter and the linter before every squash merge. Never claim something works without having run it.
+- Before every push and PR update, run the applicable local CI checks against the actual changes
+  using the project's documented check entry point (see `docs/CI.md` where applicable, or Commands). A positively identified
+  docs-only change needs approved docs checks; code, mixed and uncertain changes need full applicable
+  checks. Never push known failures or use CI as a speculative debugging loop; inspect logs and
+  reproduce locally first. Record any unavoidable hosted-only check and obtain approval for the
+  smallest necessary remote diagnostic. CI still verifies the PR and required platforms.
 - If you break one of these rules by accident, stop and tell the user exactly what happened.
 - Before planning or starting a sprint, read `docs/LESSONS.md` and avoid every pitfall listed there.
 <!-- END FIXED: agent-rules -->

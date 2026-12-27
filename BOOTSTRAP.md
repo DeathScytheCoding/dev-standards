@@ -76,6 +76,8 @@ Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may re
 | `scripts/container-tags.py` (registry opt-in only) | `<standards>/docker/compute-tags.py` |
 | Container CI workflow and project check/publish scripts (registry opt-in only) | Adapt `<standards>/docker/CI.template.yml` and implement the project-specific scripts; leave publishing disabled until verified |
 | `.github/workflows/cleanup-merged-branches.yml` (only if approved fallback is required) | Adapt `<standards>/github/cleanup-merged-branches.template.yml` to the approved integration targets and retained exceptions |
+| `docs/CI.md` (GitHub projects) | `<standards>/github/CI.md`, adapted with actual commands, cache, trigger and platform decisions |
+| GitHub validation workflow and local check scripts (GitHub projects) | Adapt `<standards>/github/CI.template.yml` and `classify-changes.py` for generic projects; for registry Docker use its CI template instead, avoiding duplicate checks |
 | `.github/pull_request_template.md` | `<standards>/templates/pull_request_template.md`, copied unchanged |
 | `.editorconfig` | `<standards>/templates/editorconfig`, plus any lines the language notes add |
 | `.gitattributes` | `<standards>/templates/gitattributes` |
@@ -105,6 +107,11 @@ Then:
 1. Install the formatter, linter and test framework from the language notes as project development dependencies.
 2. Add one small passing test so the test command has something to run.
 3. Turn on the commit hook: `git config core.hooksPath .githooks`.
+
+For GitHub projects follow `<standards>/github/CI.md` during approved setup: implement the same
+local/CI check entry point, PR-only validation, PR cancellation, safe docs classification,
+locked dependency caching and appropriate platform checks. Preserve the Docker publication rules.
+Confirm required checks and any repository settings before activating them.
 
 ## 6. Check the setup
 

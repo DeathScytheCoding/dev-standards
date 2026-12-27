@@ -43,6 +43,9 @@ For an already enabled container profile, use development as the upgrade integra
 For upgrades crossing v1.5.0, follow `<standards>/github/BRANCH_CLEANUP.md`: audit the existing
 branches, open PRs, deletion settings and protection, confirm retained branches and propose safe
 native cleanup or the scoped fallback. Include the mechanism and any required admin steps in the plan.
+For upgrades crossing v1.5.0, also audit GitHub CI using `<standards>/github/CI.md`: local check
+parity, duplicated runs, cancellation, safe docs-only skipping, caching, platform coverage and
+required check/registry protections. Propose the changes and measured baseline for approval.
 In the plan list every change the project will see. A Jira cutover uses the existing backend for
 the upgrade itself and must include the approved cutover steps before any Jira writes or cleanup.
 Stop and wait for approval before implementation. An existing project on the current version can
@@ -79,6 +82,11 @@ For branch cleanup, install/adapt the fallback workflow only if needed and appro
 safe native configuration. Activate and verify the chosen mechanism after the upgrade PR is merged
 and retained branches are protected. Record the result and pending steps in `docs/DECISIONS.md`.
 Never delete old branches as part of the upgrade.
+
+Apply the approved CI efficiency improvements to existing workflows rather than installing a
+second equivalent workflow. Implement local checks, adapt docs/CI.md, verify triggers and required
+checks, record measurements and pending verification. Keep container publication concurrency and
+version gates intact, and preserve necessary Windows/macOS coverage.
 
 Then review, retro and hand off as usual. Upgrades normally make no release; an already enabled container profile publishes a prerelease after integration merge, but makes no stable release until promotion.
 

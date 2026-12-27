@@ -19,6 +19,10 @@ jobs:
             actions: read  # read CI evidence, no registry writes
         if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
+        timeout-minutes: 30  # adjust to measured project needs
+        concurrency:
+            group: container-pr-${{ github.workflow }}-${{ github.event.pull_request.number }}
+            cancel-in-progress: true
         steps:
             # Replace with a reviewed full commit SHA during setup.
             - uses: actions/checkout@v6
@@ -34,6 +38,9 @@ jobs:
               run: |
                   test "$HEAD_REF" = development
                   test "$HEAD_REPOSITORY" = "$REPOSITORY"
+            # Add project-specific locked dependency/BuildKit caching where appropriate.
+            # Adapt safe docs-only heavy-check skipping only if promotion/version/dev-head
+            # evidence and all required checks still run; see github/CI.md in the standards.
             - name: Test, validate version and build without publishing
               # Implement checks for candidate version, approved dev-head evidence on promotion,
               # existing tests, Docker build and smoke test. No publisher secret in this job.

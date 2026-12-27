@@ -80,6 +80,10 @@ Ask everything in one message, and wait for the answers. Show what you found in 
     current cleanup settings and permissions; confirm the retained branches and proposed mechanism.
     Include any necessary workflow or settings in the approved migration. Do not delete existing branches.
 
+13. For GitHub, audit workflow failures, runner durations/cost, duplicate events, concurrency,
+    caching, required checks and platform-specific work using `<standards>/github/CI.md`.
+    Propose a local pre-push gate and efficient CI setup for approval without dropping coverage.
+
 ## 4. Create past tags (if approved)
 
 For each past version the user approved: `git tag -a vX.Y.Z <commit> -m "vX.Y.Z"` and push it.
@@ -202,6 +206,11 @@ Include the approved branch cleanup mechanism in the migration; install the scop
 if native cleanup cannot be safely used. Activate and verify after the migration PR is merged and
 retained branches are protected, including development for a new registry profile. Record the
 mechanism, retained branches, verification and any pending admin steps in `docs/DECISIONS.md`.
+
+Include approved CI efficiency changes in the migration. Follow `<standards>/github/CI.md`,
+implement and test the actual local/CI commands and workflow behavior, preserve required checks,
+release semantics and platform coverage, and record the baseline and follow-up verification in
+`docs/CI.md` and `docs/DECISIONS.md`. Do not blindly replace working workflows.
 
 Extra rules for this sprint:
 
