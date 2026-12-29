@@ -14,7 +14,7 @@ Listed languages: C and C++, C#, Go, JavaScript and TypeScript, PHP, Python, Rus
 3. Use the language's usual naming conventions and doc comment format.
 4. Decide where the version lives: the language's usual manifest file, or a `VERSION` file in the project root.
 5. Pick the usual test framework and dependency audit tool, if the language has them.
-6. Write a `### <Language>` section for the project's `AGENTS.md` in the same shape as the other language files:
+6. Write a `### <Language>` section for the project's `docs/dev-standards/rules/language.md` in the same shape as the other language files:
    brace rule or exception, naming, doc comments, safety rules specific to the language, version location, tests.
 7. At hand-off, tell the user that this language has no file in dev-standards, and suggest adding the section you wrote
    to dev-standards as `languages/<language>.md`.

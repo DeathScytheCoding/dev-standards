@@ -1,8 +1,8 @@
 # C#
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### C#` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### C#` heading.
 
 - Braces on their own line is the normal .NET style; `dotnet format` with the `.editorconfig` settings enforces it.
 - Always use braces, even around a single statement.

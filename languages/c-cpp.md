@@ -1,8 +1,8 @@
 # C and C++
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### C and C++` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### C and C++` heading.
 
 - clang-format formats the code with the `.clang-format` file in the repo root; its output is the final word.
 - Opening braces go on their own line for functions, classes, structs, namespaces, control statements and lambdas.

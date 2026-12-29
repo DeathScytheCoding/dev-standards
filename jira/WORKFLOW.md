@@ -7,7 +7,7 @@ version and release handling. Done requires a verified development merge and pre
 stable release status waits for main promotion, confirmed registry digest and GitHub release.
 Follow Docker-specific reconciliation instead of section 7's standalone tagging steps; do not
 use section 6 to create stable releases on development or for unchanged-version main merges. The project specification, decisions, lessons,
-handoff, Definition of Done, security, Git and testing rules in AGENTS.md still apply. This file replaces the Markdown
+handoff, Definition of Done, security, Git and testing rules indexed by AGENTS.md still apply. This file replaces the Markdown
 Scrum process, including its live planning files and release tagging check, for Jira projects.
 
 ## 1. Source of truth and setup
@@ -66,7 +66,7 @@ resources under /rest/agile/1.0 (or the current supported API), and version reso
 /rest/api/3. Query only the configured project and board; confirm live API documentation and
 permissions before writing. Do not assume generic execute tools allow a particular endpoint.
 
-At each session start read AGENTS.md, CONFIG.yml, this file, the issue templates, HANDOFF.md,
+At each working session start read AGENTS.md, CONFIG.yml, this file, the issue templates, HANDOFF.md,
 LESSONS.md, KNOWN_ISSUES.md and relevant spec/decisions/evidence. Confirm Git status/fetch. Check
 Jira access and scope, current board/sprint or batch, blockers, approved work, and latest issue details
 before acting. Reconcile pending updates and post-merge releases (section 7) before starting new work.
@@ -139,7 +139,8 @@ existing one is waiting for merge unless the user approves a concrete parallel-w
 
 Move an approved issue to In progress before implementation and record the actual branch in Jira.
 Use a local `<type>/<JIRA-KEY>-<title-kebab>` branch from the approved sprint/delivery branch.
-Follow AGENTS.md for coding, tests, squash merging, commit messages and documentation. Include the
+Read the engineering and Git rule modules indexed by AGENTS.md for coding, tests, squash merging,
+commit messages and documentation. Include the
 exact Jira key at the end of the squash title (for example `feat: context folding (CAT-42)`) and
 include it in task-branch commits where practical. Keep titles within 72 characters. Shorten the
 noun phrase, not the key. Only sprint/delivery branches are pushed; local task branches stay local.
@@ -149,13 +150,13 @@ squash commit and PR explicitly in Jira; do not claim a development-panel link u
 After squash merge and push, record commit SHA, acceptance criteria evidence and commands/results in
 Jira and the evidence file, and move to Verify. Blocked issues get the exact blocker/question and a
 link to its decision; resume only when resolved. If verification depends on the user, list exact
-steps and leave Verify. Before end of session add a dated evidence checkpoint, refresh HANDOFF.md
-and record decisions/limitations. Commit the docs checkpoint with a normal bullet body and push
+steps and leave Verify. Before ending work add a dated evidence checkpoint, use the project-handoff
+skill to refresh HANDOFF.md and record decisions/limitations. Commit the docs checkpoint with a normal bullet body and push
 the current delivery branch. Never write planning-only commits directly to main.
 
 ## 5. Review, acceptance and retrospective
 
-Run the full AGENTS.md definition of done, all acceptance tests, formatter, linter, security audit,
+Read `docs/dev-standards/rules/delivery-review.md` for the full Definition of Done. Run all acceptance tests, formatter, linter, security audit,
 full diff, history and doc review. Re-read Jira and compare issue keys, scope and current states.
 Fix failures on task branches and re-test. Never weaken acceptance criteria without an approved
 spec decision. Report every check that could not run and leave affected issues in Verify.
@@ -172,7 +173,8 @@ a waived test as passed. Unfinished or blocked work returns to Ready or stays Bl
 reason, by agreement; preserve the evidence and sprint history.
 
 Record the review and retro in the evidence file and link it in Jira. Create Proposed improvement
-tickets as needed; preserve lessons in LESSONS.md. For Scrum, ask the user to approve the sprint
+tickets as needed, including changes to a rule or reusable command that would prevent a recurring problem.
+Preserve lessons in LESSONS.md. For Scrum, ask the user to approve the sprint
 closure/carryover after review, verify issue dispositions, then complete the actual sprint using the
 connector/API; do not count incomplete issues as completed. A time-box ending before merge is not
 a reason to falsify Done: carry unresolved work forward (or leave the sprint open by agreement).
@@ -182,7 +184,7 @@ Markdown board.
 
 ## 6. Release planning and prep
 
-Use existing AGENTS.md Versioning rules (SemVer, prereleases only on request, no release for purely
+Read `docs/dev-standards/rules/releases.md` for versioning rules (SemVer, prereleases only on request, no release for purely
 internal work). In planning, search existing project versions, reuse the matching version or propose
 a new unreleased version named exactly `vX.Y.Z` (same as the Git tag, including prerelease suffix).
 Create with approval and record its Jira ID; assign approved tickets using Fix Version, not Affects
@@ -191,7 +193,7 @@ to actual scoped commits, explain and get approval before reassigning issues. No
 do not create a Jira version as a placeholder.
 
 During review/prep calculate the bump from actual commits; update the repository version and
-CHANGELOG.md as in AGENTS.md. Make sure target release scope matches the reviewed PR and intended
+CHANGELOG.md using those release rules. Make sure target release scope matches the reviewed PR and intended
 version. Inspect all Jira issues with that fix version, including work from older deliveries. Any
 unfinished issue must be completed, moved to a future/unassigned version with approval, or
 explicitly waived for release by the user (document exactly what remains; do not mark it passed).

@@ -1,6 +1,7 @@
 # MIGRATE — convert an existing project
 
-Use this for a project that already has code but no `AGENTS.md` made from dev-standards.
+Use this for an existing unmanaged project. Read `INSTALL.md` first. An earlier dev-standards marker
+routes to upgrade even if the project has no code.
 
 In these steps, `<standards>` means the temporary folder you cloned dev-standards into, and "the project" means the
 folder you were started in. Never write anything into `<standards>`.
@@ -16,7 +17,7 @@ Change nothing in this step. Collect:
    changes, stop and ask the user what to do with them.
 2. **Languages and tools.** Languages used, frameworks, package managers, existing formatter, linter and test setups,
    build and run commands, CI files.
-3. **Existing agent instructions.** Any `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md`
+3. **Existing agent instructions.** Any `CLAUDE.md`, `AGENTS.md`, `AGENTS.override.md`, `.cursorrules`, `.cursor/rules/`, `.github/copilot-instructions.md`
    or similar. Note anything in them that is specific to this project and worth keeping.
 4. **Docs.** README, any changelog, any docs folder. Note especially any specification, decisions log, known issues
    list, project context or "read this first" file, and handoff file, and the ID schemes they use (`D-012`, `K-004`, `CX-4`).
@@ -74,6 +75,8 @@ Ask everything in one message, and wait for the answers. Show what you found in 
     and versions. Confirm the registry, image, visibility, prerelease channel and CI setup with
     the user. Follow `<standards>/docker/WORKFLOW.md`; never overwrite an existing development
     branch or enable publishing during unapproved migration.
+12. Which command layouts to install: Claude Code, Codex, Other, or multiple. For Other, confirm the
+    repository-relative path. Include any existing command or hook conflicts and the project-handoff setup in the plan.
 
 ## 4. Create past tags (if approved)
 
@@ -102,7 +105,7 @@ do not start using Jira as the live backend before the verified cutover PR is me
 
    | Item | Type | Covers |
    | --- | --- | --- |
-   | Dev standards setup | `chore` | `AGENTS.md`, `.editorconfig`, `.gitattributes`, commit hook, PR template, `.gitignore` additions; folding in and removing old agent instruction files (including `CLAUDE.md`) |
+   | Dev standards setup | `chore` | Modular `AGENTS.md` and shared install inventory, selected command layouts and handoff skill, editor settings, commit hook, PR template, and approved reconciliation of existing agent instructions and hooks |
    | Project documents | `docs` | `docs/SPEC.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `LESSONS.md`, `HANDOFF.md` and `docs/scrum/`, converted from the old files where they exist (see "Converting old planning files" below) |
    | Formatter and linter setup | `build` | install and configure the tools from the language notes, replacing any setup that conflicts |
    | Code formatting | `style` | run the formatter over the whole codebase; nothing else in this commit |
@@ -117,7 +120,7 @@ do not start using Jira as the live backend before the verified cutover PR is me
 
 5. The migration normally makes no release, because nothing a user would notice changes. Say so in the plan.
 6. In the plan, list every old planning file and exactly where its content will go.
-7. Follow "Scrum process → 2. Sprint planning" from step 5 on (commit the plan, push, wait for approval).
+7. Follow "Scrum process → 2. Sprint planning" in `<standards>/rules/scrum.md` from step 5 on (commit the plan, push, wait for approval).
 
 ### Converting old planning files
 
@@ -153,7 +156,7 @@ Rules for converting:
 - **Specifications** keep their structure and IDs. Add the "How to use this document" section if it is missing. Do not rewrite a working spec.
 - **A combined scrum document** is split: backlog → `BACKLOG.md`, statuses → `KANBAN.md`, each sprint's section → its sprint file
   (merged with that sprint's separate plan file if there is one), change log and history → kept with the sprint files or `docs/archive/`.
-  Rules that only restate dev-standards (definitions of ready and done, working agreements) are dropped in favour of `AGENTS.md`;
+  Rules that only restate dev-standards (definitions of ready and done, working agreements) are replaced by the corresponding rules indexed by `AGENTS.md`;
   rules specific to this project go in `AGENTS.md` "Project notes". List each dropped rule in the plan so the user can object.
 - **A project context file** is split: landmines, pitfalls and dead ends → `LESSONS.md`; build commands, layout and architecture rules
   → `AGENTS.md` FILL sections; "resume here" → `HANDOFF.md`; anything left → `docs/archive/`, linked from `AGENTS.md`.
@@ -173,7 +176,10 @@ Rules for converting:
 
 ## 6. Do the sprint
 
-Build `AGENTS.md` with the same rules as `BOOTSTRAP.md` step 5. For a new registry enablement,
+Build `AGENTS.md` and install the modules, commands and handoff skill using `BOOTSTRAP.md` step 5 and
+`INSTALL.md`. Keep project-local instructions in the agreed destination, and keep existing command files
+and client settings unless reconciliation was part of the approved plan. Validate the files before recording
+the installed standards marker. For a new registry enablement,
 keep publishing disabled through the migration PR and obey the prior branch policy; include the
 Docker workflow/config/tag helper and fully implement CI in approved scope. Document the prior integration target
 for the current migration PR even if the final verified commit selects the registry profile. After the verified
@@ -188,7 +194,8 @@ The original sources (including any pre-conversion files) must be identified in 
 Verify the import and obtain removal approval, then complete review/retro/checkpoint and record
 migration results while the temporary planning files exist. Make the final cutover commit on the
 migration branch: archive historical evidence including this sprint, remove obsolete live files,
-switch the backend and install Jira docs/config. Review the final diff and run checks again; use
+switch the backend and install Jira docs/config. Reconcile the standards inventory for the Jira backend,
+including retirement of the temporary managed Scrum rule. Review the final diff and run checks again; use
 the Jira handoff/PR template with the migration audit and historical evidence links. Do not run
 the Markdown checkpoint or recreate a planning file after the cutover commit. No actual Jira
 planning starts until the user merges; suspend on failure and keep the old backend authoritative.
@@ -201,4 +208,4 @@ Extra rules for this sprint:
 - Add anything surprising you learned about the codebase to `docs/LESSONS.md` in the retro.
 - PR title: `Sprint NN: Standards Migration`.
 
-Delete `<standards>` when you hand off.
+The README prompt handles cleanup of its temporary upstream checkout.

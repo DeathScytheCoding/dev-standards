@@ -2,6 +2,17 @@
 
 All changes to dev-standards. Each version lists the files that changed, so `UPGRADE.md` knows what to update in projects.
 
+## [1.5.0] - 2026-12-29
+
+### Added
+
+- installed task-scoped rule modules and a short AGENTS.md with explicit read-before-action triggers
+- added seven reusable Markdown commands with Claude Code, Codex and custom directory layouts
+- added a project handoff skill with optional local lifecycle hooks for compaction, restoration and work completion
+- added version-first setup routing and an install inventory for approved, repeatable upgrades
+- documented brainstorming before Scrum intake and using fresh sessions with project handoff
+- files: `INSTALL.md`, `setup.cjs`, `rules/`, `commands/`, `handoff/`, `AGENTS.template.md`, `README.md`, `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `languages/`, `jira/WORKFLOW.md`, `scrum/SPRINT.template.md`, `templates/HANDOFF.template.md`, `tests/check-modular-standards.cjs`
+
 ## [1.4.1] - 2026-12-26
 
 ### Fixed
