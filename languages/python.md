@@ -1,8 +1,8 @@
 # Python
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### Python` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### Python` heading.
 
 - Python has no braces, so the brace rules do not apply. Indentation is 4 spaces.
 - Ruff formats and lints the code; its settings in `pyproject.toml` are the final word.

@@ -1,8 +1,8 @@
 # PHP
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### PHP` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### PHP` heading.
 
 - Follow PSR-12, except that every opening brace goes on its own line, including after `if`, `for`, `foreach`, `while`,
   `switch`, `try` and closures. `else`, `elseif`, `catch` and `finally` go on a new line after the closing brace.

@@ -1,8 +1,8 @@
 # JavaScript and TypeScript
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### JavaScript and TypeScript` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### JavaScript and TypeScript` heading.
 
 - Opening braces go on their own line for functions, classes, methods, control statements, `try`/`catch` and arrow function bodies.
   Object literals, arrays and imports are not blocks: their `{` stays on the same line.

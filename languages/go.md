@@ -1,8 +1,8 @@
 # Go
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### Go` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### Go` heading.
 
 - **Exception to the brace rule:** Go does not compile with an opening brace on its own line, and `gofmt` is mandatory.
   Opening braces stay on the same line, and `else` stays on the closing brace's line, exactly as `gofmt` writes them.

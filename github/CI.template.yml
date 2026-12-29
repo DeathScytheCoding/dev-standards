@@ -1,0 +1,56 @@
+# Generic PR validation starter. Adapt scripts, target branches, cache and platform coverage.
+# Do not install alongside identical Docker validation. Pin reviewed action SHAs before use.
+name: PR validation
+"on":
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  verify:
+    # Keep this stable check required; it always runs even for docs-only changes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30  # adjust to measured project needs
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify complete PR diff
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # Default to full checks. Replace only with an approved non-runtime Markdown
+          # allowlist, e.g. ["README.md", "docs/guide/*.md"] after verifying usage.
+          DOC_PATHS: '[]'
+        run: |
+          set -eu
+          mode=full
+          if [ "$EVENT" = pull_request ]; then
+              mode=$(python3 scripts/ci/classify-changes.py "$BASE_SHA" "$HEAD_SHA" "$DOC_PATHS")
+          fi
+          case "$mode" in full|docs) ;; *) exit 1 ;; esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      # Insert project-specific pinned setup actions with locked dependency caching here;
+      # restrict expensive setup to the applicable full check, not the required job itself.
+      - name: Validate docs-only changes
+        if: steps.classify.outputs.mode == 'docs'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          git diff --check "$BASE_SHA...$HEAD_SHA"
+          sh scripts/ci/check-docs.sh
+      - name: Run the same checks as local development
+        if: steps.classify.outputs.mode == 'full'
+        run: sh scripts/ci/check.sh
+      # Implement actual check scripts and applicable additional required platform checks.
+      # If splitting jobs, use a stable always() gate validating each required result.

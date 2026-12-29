@@ -31,6 +31,10 @@ reconcile its work, never overwrite/reset it. Require PRs, merge commits, review
 checks on both branches. Only `development` in the same repository may be promoted to main.
 Use a required PR check for that source restriction if native branch protection cannot express it.
 Prevent force pushes, direct pushes and branch deletion; agents open PRs and the user merges.
+Apply the shared merged-branch cleanup policy: integration PR heads (sprint/delivery) are disposable,
+but `development` must never be deleted after promotion to `main`. Verify that cleanup cannot remove
+either persistent branch before enabling it; for the scoped fallback allow `development` as the
+integration target, not main. Record the verified mechanism in project decisions.
 On initial setup the bootstrap commit/creation of branches is not a release. Keep publishing off
 until approval, protections, version/history and registry credentials are verified. Existing
 automation must not publish an accidental image during migration or branch creation.
@@ -48,6 +52,15 @@ References:
 - https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images
 - https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
 - https://docs.docker.com/build/ci/github-actions/manage-tags-labels/
+
+Apply the shared CI efficiency policy (`docs/CI.md` in the project): use the same local and
+CI checks before pushing, PR validation only on integration/promotion PRs, cancel outdated
+PR validation (never the separate publication queue), configure project-specific dependency/
+BuildKit caches and keep required platform checks. Consider skipping heavy PR checks only for
+verified non-runtime docs changes; always validate promotion source, version and dev-head
+evidence where required. Never skip the approved development prerelease publication or main
+version gate based on path filters. Reuse verified artifacts within the publication run where
+feasible rather than rebuilding the same image twice.
 
 ## 2. Branching and delivery
 

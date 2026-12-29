@@ -35,7 +35,12 @@ Do not paste secrets or private log data into Jira or a public repository.
 ## Epic
 
 - Outcome and rationale, scope and non-goals, spec references, success criteria, dependencies.
-- Link child stories/tasks and bugs. Do not count both an epic and its estimated children against capacity.
+- Use a meaningful epic for a coherent outcome requiring at least two distinct implementation
+  issues. Do not create one-item or catch-all epics, split work artificially, or require every
+  issue to belong to an epic. Preserve valid existing epics if their remaining work shrinks.
+- Set the actual Jira epic-parent relationship for applicable child stories/tasks/bugs, not just
+  a generic related-issue link. Preserve subtask parents. Do not count both an epic and its
+  estimated children against capacity.
 
 ## Story
 

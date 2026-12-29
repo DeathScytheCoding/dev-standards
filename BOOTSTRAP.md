@@ -1,6 +1,7 @@
 # BOOTSTRAP — set up a new project
 
-Use this for a project with no code yet. If the project already has source code, stop and use `MIGRATE.md` instead.
+Use this for a new, unmanaged project. Check the installed identity first using `INSTALL.md`.
+An existing managed project follows the upgrade, current or repair route even if it has no source code.
 
 In these steps, `<standards>` means the temporary folder you cloned dev-standards into, and "the project" means the
 folder you were started in. Never write anything into `<standards>`.
@@ -29,6 +30,11 @@ Ask everything in one message, and wait for the answers:
    Publishing is opt-in. If enabled, follow `<standards>/docker/WORKFLOW.md`: choose registry/image,
    visibility, prerelease channel (default nightly), platforms, version source and CI authentication.
    Obtain setup approval before creating a registry package or modifying branch protection/CI.
+9. Which command layouts to install: Claude Code, Codex, Other, or multiple. For Other, confirm the
+   repository-relative destination. Read `<standards>/INSTALL.md` and include the project-handoff setup in the plan.
+
+10. For GitHub, confirm the long-lived branches and automatic merged-branch cleanup plan from
+   `<standards>/github/BRANCH_CLEANUP.md`. Obtain approval for repository settings or the fallback workflow.
 
 Do not ask about anything you can decide from this file or the language notes.
 
@@ -51,6 +57,7 @@ Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may re
 | Project file | Made from |
 | --- | --- |
 | `AGENTS.md` | `<standards>/AGENTS.template.md` (see the rules below) |
+| `docs/dev-standards/` and selected client entry points | Shared install inventory in `<standards>/INSTALL.md` |
 | `README.md` | `<standards>/templates/README.template.md` |
 | `CHANGELOG.md` | `<standards>/templates/CHANGELOG.template.md` |
 | `docs/SPEC.md` | `<standards>/templates/SPEC.template.md` (see the rules below) |
@@ -72,6 +79,9 @@ Create every applicable file below. Replace every `{{PLACEHOLDER}}`; none may re
 | `docs/docker/CONFIG.yml` (registry opt-in only) | `<standards>/docker/CONFIG.template.yml`, filled |
 | `scripts/container-tags.py` (registry opt-in only) | `<standards>/docker/compute-tags.py` |
 | Container CI workflow and project check/publish scripts (registry opt-in only) | Adapt `<standards>/docker/CI.template.yml` and implement the project-specific scripts; leave publishing disabled until verified |
+| `.github/workflows/cleanup-merged-branches.yml` (only if approved fallback is required) | Adapt `<standards>/github/cleanup-merged-branches.template.yml` to the approved integration targets and retained exceptions |
+| `docs/CI.md` (GitHub projects) | `<standards>/github/CI.md`, adapted with actual commands, cache, trigger and platform decisions |
+| GitHub validation workflow and local check scripts (GitHub projects) | Adapt `<standards>/github/CI.template.yml` and `classify-changes.py` for generic projects; for registry Docker use its CI template instead, avoiding duplicate checks |
 | `.github/pull_request_template.md` | `<standards>/templates/pull_request_template.md`, copied unchanged |
 | `.editorconfig` | `<standards>/templates/editorconfig`, plus any lines the language notes add |
 | `.gitattributes` | `<standards>/templates/gitattributes` |
@@ -84,10 +94,12 @@ Rules for `AGENTS.md`:
 
 - Copy every `FIXED` section exactly, character for character, including its `BEGIN` and `END` marker comments.
 - Fill every `FILL` section for this project and keep its markers. Set planning backend/methodology to the approved pair. Do not create Markdown planning files for Jira mode. Set container publishing to none or registry according to explicit approval.
-- In the `language-style` section, paste the "Rules for AGENTS.md" part of each language note you read, one `###` heading per language.
-- Set `{{STANDARDS_VERSION}}` to the contents of `<standards>/VERSION`.
+- Keep the `language-style` FILL section as a link. Put the language rules in `docs/dev-standards/rules/language.md`,
+  one heading per language. Copy just the runtime rules from the notes you read.
+- Set `{{STANDARDS_VERSION}}` in the draft root file to `<standards>/VERSION`. Keep the draft outside
+  the project until you finish validating the artifacts below.
 - Fill the commands table with real commands that work in this project. Write `none` only if a task truly does not apply.
-- Do not create a `CLAUDE.md`. If any agent tool asks to create one, decline: Claude Code only reads `AGENTS.md` when there is no `CLAUDE.md`.
+- Follow `INSTALL.md` for Claude Code instruction discovery, native command layouts and hooks.
 
 Rules for `docs/SPEC.md`:
 
@@ -102,12 +114,18 @@ Then:
 2. Add one small passing test so the test command has something to run.
 3. Turn on the commit hook: `git config core.hooksPath .githooks`.
 
+For GitHub projects follow `<standards>/github/CI.md` during approved setup: implement the same
+local/CI check entry point, PR-only validation, PR cancellation, safe docs classification,
+locked dependency caching and appropriate platform checks. Preserve the Docker publication rules.
+Confirm required checks and any repository settings before activating them.
+
 ## 6. Check the setup
 
 All of these must pass before you commit:
 
 1. The install, format, lint and test commands from `AGENTS.md` all run without errors.
-2. Search for unreplaced template placeholders matching `\{\{[A-Z][A-Z0-9_]*\}\}` (exclude dependency folders and .git); normal GitHub Actions expressions are not placeholders.
+2. Search the project and draft root for unreplaced template placeholders matching
+   `\{\{[A-Z][A-Z0-9_]*\}\}` (exclude dependency folders and .git); normal GitHub Actions expressions are not placeholders.
 3. Jira mode: verify resolved IDs and all required capabilities, no secret config or active Markdown planning files.
 4. Registry opt-in: verify Dockerfile, version source, tag mapping and actual CI scripts, with no-publish checks. Keep publication disabled until setup and registry access pass.
 5. The hook rejects a bad message and accepts a good one:
@@ -116,6 +134,10 @@ All of these must pass before you commit:
    printf 'bad message\n' > /tmp/msg-bad && .githooks/commit-msg /tmp/msg-bad      # must fail
    printf 'chore: project setup\n\n- added test file\n' > /tmp/msg-good && .githooks/commit-msg /tmp/msg-good   # must pass
    ```
+
+6. Check all active rule paths, command and skill entry points, and configured handoff events according to
+   `INSTALL.md`. Record any client trust or runtime step still needed. Finalize the inventory and install the
+   draft as `AGENTS.md`, with the validated standards marker.
 
 ## 7. First commit
 
@@ -136,6 +158,10 @@ configure approved protection on both branches, including the main promotion sou
 Do not publish on initial branch creation. Confirm the Docker profile and enable publishing
 only after verified setup; plan all subsequent integration work from development.
 
+After creating the approved long-lived branches, apply and verify the approved cleanup mechanism
+from `<standards>/github/BRANCH_CLEANUP.md`. Record it and any pending owner/admin steps in
+`docs/DECISIONS.md`. Do not enable native deletion until retained-branch protection is verified.
+
 ## 8. Build the first backlog
 
 For registry publishing, use development as the first sprint/delivery base and follow docs/docker/WORKFLOW.md for merge targets and release handling.
@@ -145,7 +171,7 @@ user's ideas, and show them with the spec for approval. Record the approvals. Af
 the appropriate Scrum or Kanban planning procedure for the first delivery; never create
 IDEAS.md, BACKLOG.md, KANBAN.md or SPRINT_TEMPLATE.md.
 
-For Markdown: follow "Scrum process → 1. Backlog" in the new `AGENTS.md` using the ideas in `docs/scrum/IDEAS.md`,
+For Markdown: follow "Scrum process → 1. Backlog" in `docs/dev-standards/rules/scrum.md` using the ideas in `docs/scrum/IDEAS.md`,
 adding each item to Proposed on `docs/scrum/KANBAN.md` with its spec references.
 Show the user the spec and the backlog together for approval.
 There is no sprint branch yet, so do not commit the backlog now: it is committed with the sprint 01 plan.
@@ -154,5 +180,5 @@ When the user approves the backlog, follow "Scrum process → 2. Sprint planning
 
 ## 9. Tell the user
 
-Give a short summary: what was created, the commands for the project, and that the backlog (or first sprint/delivery plan)
-is waiting for their approval. Then delete `<standards>`.
+Summarize what was created, how to run the installed commands and handoff skill, and which backlog or plan
+approval is pending. The README prompt handles cleanup of its temporary upstream checkout.

@@ -15,10 +15,9 @@
 
 ---
 
-dev-standards turns any of my projects, new or existing, into one that is planned, written, committed and released the same way.
-An agent reads this repo once, builds the project its own `AGENTS.md` from the template here, and from then on every agent
-that opens the project knows exactly how to work in it: how to plan sprints, how to name branches, how to write commits,
-when to stop and ask, and how to hand off a pull request for me to merge.
+An agent installs a short `AGENTS.md` with project facts and a rule index. The detailed rules live in the project.
+The agent reads the files needed for its current task, from planning a sprint to verifying work and opening a pull request.
+The same setup prompt installs reusable commands and the project handoff skill.
 
 ## Quick start
 
@@ -27,30 +26,36 @@ when to stop and ask, and how to hand off a pull request for me to merge.
 3. Answer its questions and approve its plan. It stops and waits for you at every decision that matters.
 
 ```text
-Set up this project with my development standards.
+Set up or update this project with my development standards.
 
-1. Clone https://github.com/DeathScytheCoding/dev-standards into a temporary folder
-   outside this project (for example: git clone --depth 1 <url> <temp folder>).
-   If you can't clone or download it, stop and ask me to paste the files you need.
-2. Read its README.md, then choose one:
-   - This project has no code yet: follow BOOTSTRAP.md.
-   - This project has code but no AGENTS.md made from dev-standards: follow MIGRATE.md.
-   - This project's AGENTS.md was made from an older dev-standards version: follow UPGRADE.md.
-3. Follow the chosen file step by step, exactly. Stop wherever it says to wait for me.
-4. When you are done, delete the temporary folder.
+1. Get one checkout of https://github.com/DeathScytheCoding/dev-standards
+   in a temporary folder outside this project (git clone --depth 1 <url> <folder>).
+   You may use an upstream checkout I provide. If upstream is unavailable,
+   report the version check as unknown and ask for the files you need.
+2. Read that checkout's INSTALL.md and VERSION. Check this project's dev-standards
+   marker before deciding whether it has code. Follow the applicable route in
+   INSTALL.md: BOOTSTRAP.md, MIGRATE.md, UPGRADE.md, or report current, ahead or
+   in need of repair. If I asked for a check only, report the version and skip
+   to cleanup.
+3. Follow the selected procedure and its approval gates. Install the applicable
+   rules, command layouts and project-handoff skill using INSTALL.md. Finish
+   and verify the install or upgrade, then report any client trust step needed.
+4. Clean up any upstream and staging folders you created for this request once
+   you no longer need them. Keep the installed rules in this project.
 ```
 
 The same prompt works for every case. The agent picks the right path:
 
 | The project | The agent follows | What happens |
 | --- | --- | --- |
-| Has no code yet | [`BOOTSTRAP.md`](BOOTSTRAP.md) | Asks about the project, writes the spec and backlog, sets up formatter, linter, tests and docs, then plans sprint 01 |
-| Has code, no standards yet | [`MIGRATE.md`](MIGRATE.md) | Surveys the project, audits versions and tags, converts old planning files, and does the whole migration as one sprint you approve and merge |
+| New and unmanaged | [`BOOTSTRAP.md`](BOOTSTRAP.md) | Asks about the project, writes the spec and backlog, sets up formatter, linter, tests and docs, then plans sprint 01 |
+| Existing and unmanaged | [`MIGRATE.md`](MIGRATE.md) | Surveys the project, audits versions and tags, converts old planning files, and does the whole migration as one sprint you approve and merge |
 | Uses an older version of these standards | [`UPGRADE.md`](UPGRADE.md) | Applies only what changed since that version, as a small sprint |
+| Current or ahead | [`INSTALL.md`](INSTALL.md) | Reports the versions and keeps the local installation |
 
 > [!TIP]
-> After setup the project never needs this repo again. Every agent reads the project's own `AGENTS.md`,
-> until the standards change and you paste the prompt again to upgrade.
+> The agent uses the project's copy of the rules for daily work. Ask it to check for a newer version or
+> run the setup prompt again when you want to upgrade. The agent checks the standards version only on request.
 
 ### Choose a planning backend
 
@@ -67,8 +72,17 @@ See [Jira workflow](jira/WORKFLOW.md) and [migration/cutover](jira/MIGRATION.md)
 
 Jira is the exclusive source of truth for live planning when enabled. Existing projects are not
 automatically switched. After a verified import and user-approved cutover PR, remove the active
-Markdown planning files, keeping Git history and historical sprint evidence. No dual backlog
+Markdown planning files, keeping Git history and historical sprint evidence. During migration the
+agent proposes meaningful epics, assigns related backlog issues after approval, and leaves
+standalone work unassigned rather than creating one-item or catch-all epics. No dual backlog
 or automatic Markdown fallback if the connector is down.
+
+### Efficient GitHub CI
+
+Agents run applicable local checks before pushing. PR validation runs once per revision,
+cancels outdated PR runs, uses locked dependency caches and skips expensive checks only for
+verified documentation-only changes. Linux is the default; retain platform-specific coverage
+where needed. See [CI efficiency](github/CI.md). Publishing remains separate from cancelable checks.
 
 ### Registry-publishing Docker applications
 
@@ -93,7 +107,8 @@ Once a project is set up, short prompts are enough:
 
 | You want to | Say |
 | --- | --- |
-| Add ideas | `Add these ideas to the backlog: ...` |
+| Capture ideas | `Capture the ideas we agreed on and the remaining questions.` |
+| Propose backlog items | `Triage the new ideas and show me Proposed items.` |
 | Start the next sprint | `Plan the next sprint.` |
 | Kanban work | `Plan the next delivery batch from Jira.` |
 | Report an issue | `Record this bug and propose acceptance criteria.` |
@@ -104,13 +119,50 @@ Once a project is set up, short prompts are enough:
 | Approve a plan's open questions | `Approved, all questions as recommended.` |
 | Pick up where the last session stopped | `Continue.` |
 
+### Brainstorm, then capture the ideas
+
+Start a conversation about the problem and brainstorm with the agent until you agree on what to try.
+Once the plan is clear, say:
+
+> Put the ideas we agreed on under **New** in `docs/scrum/IDEAS.md`. Include the goal, constraints,
+> and any questions we left open. Stop after capturing the ideas.
+
+When you're ready to scope the work, ask the agent to triage the ideas. It will propose backlog items
+and acceptance criteria for your review before any sprint is planned. In Jira projects, ask the agent
+to capture ideas through the configured Proposed intake.
+
+### Commands and handoff
+
+Choose Claude Code, Codex, a custom project-relative folder, or a combination during setup. Claude Code
+gets Markdown commands in `.claude/commands/`. Codex gets repo-local skill entry points for the same
+commands. A custom layout such as `.zoo/commands/` gets Markdown files the agent can open by path.
+
+| Command | Use it to |
+| --- | --- |
+| `capture-ideas` | Record agreed ideas and open questions |
+| `triage-backlog` | Prepare Proposed items for approval |
+| `plan-next` | Prepare the next sprint or delivery for approval |
+| `verify-work` | Run checks and record evidence against acceptance criteria |
+| `commit` | Make a local, scoped commit using the project format |
+| `pr` | Prepare or open an authorized PR using the correct base and review evidence |
+| `standards check` / `standards update` | Check for a newer version or start the approval-based upgrade |
+
+For example, use `/commit` in Claude Code, `$commit` in Codex, or ask a local agent to follow
+`docs/dev-standards/commands/commit.md`. Each command uses the existing approval gates.
+
+The separate `project-handoff` skill loads relevant `docs/HANDOFF.md` state when it is missing and
+updates the file when project work finishes. With supported local hooks, Claude Code preserves a
+checkpoint from its compaction summary and Codex restores the latest checkpoint saved by the skill.
+The hooks need Git, Node.js 18+, and any trust the client requires. With hooks unavailable, the agent
+uses the checked-in skill through `AGENTS.md`. A new session can resume from the approved plan and the handoff.
+
 ## What a project gets
 
 Markdown backend layout (Jira projects use the same core docs but a different planning folder):
 
 ```text
 your-project/
-├── AGENTS.md                  how to work here; every agent reads it first
+├── AGENTS.md                  project facts, approval gates and rule index
 ├── CHANGELOG.md               what changed in each release, for users
 ├── README.md                  in the standard layout
 ├── .githooks/commit-msg       rejects commits that break the format
@@ -122,6 +174,11 @@ your-project/
     ├── KNOWN_ISSUES.md        unresolved problems and environment limits (K-001, ...)
     ├── LESSONS.md             landmines, pitfalls and dead ends
     ├── HANDOFF.md             where the current work stands, for the next session
+    ├── dev-standards/
+    │   ├── rules/             scoped project instructions, read as needed
+    │   ├── commands/          portable Markdown command files
+    │   ├── handoff/           project-handoff skill and optional hook helper
+    │   └── install.json       managed files and selected command layouts
     └── scrum/
         ├── IDEAS.md           raw ideas
         ├── BACKLOG.md         what each item is, with acceptance criteria
@@ -189,6 +246,11 @@ flowchart TD
 | `delivery/07-login-and-accounts` (Jira Kanban) | `main` | `main` | PR with a merge commit, merged by you |
 | `feat/login-page` (local only, Markdown) | the sprint branch | the sprint branch | squash merge by the agent |
 | `feat/CAT-42-login-page` (local only, Jira) | sprint/delivery branch | sprint/delivery branch | squash merge by the agent |
+
+Merged temporary working branches are automatically cleaned up after PR merges. `main`,
+`development` (if used), the default branch and other retained long-lived branches are never
+removed. Setup, migration and upgrades prefer GitHub's native setting with verified protection;
+if unsafe or unavailable, an approved scoped workflow is available. See [branch cleanup](github/BRANCH_CLEANUP.md).
 
 </details>
 
@@ -271,7 +333,7 @@ Formatter and linter configs in each project enforce it.
 | Tool | Notes |
 | --- | --- |
 | **Codex** | Reads `AGENTS.md` on its own. |
-| **Claude Code** | Reads `AGENTS.md` only when the project has no `CLAUDE.md`, so projects using these standards don't have one. |
+| **Claude Code** | Uses the project's `AGENTS.md` when supported by its version and settings. Setup can add an `@AGENTS.md` import to `CLAUDE.md` where needed. |
 | **Local models** | Depends on the app running them. If it doesn't read `AGENTS.md` by itself, start each session with `Read AGENTS.md and follow it.` |
 
 > [!NOTE]
@@ -281,17 +343,26 @@ Formatter and linter configs in each project enforce it.
 
 | Path | What it is |
 | --- | --- |
+| [`INSTALL.md`](INSTALL.md) | Prompt routing, shared install inventory, client command and hook configuration |
+| [`setup.cjs`](setup.cjs) | Optional Node helper for read-only routing and rendering a staging bundle |
 | [`BOOTSTRAP.md`](BOOTSTRAP.md) | Setting up a brand-new project |
 | [`MIGRATE.md`](MIGRATE.md) | Converting an existing project, including the version and tag audit and old planning files |
 | [`UPGRADE.md`](UPGRADE.md) | Moving a project to a newer version of these standards |
 | [`AGENTS.template.md`](AGENTS.template.md) | The template every project's `AGENTS.md` is built from |
+| [`rules/`](rules) | Task-scoped rule modules |
+| [`commands/`](commands) | Reusable Markdown command bodies |
+| [`handoff/`](handoff) | Handoff skill and the local lifecycle hook adapter |
 | [`scrum/`](scrum) | Markdown templates for ideas, the backlog, the Kanban board and sprint files |
 | [`jira/`](jira) | Jira workflow, setup mappings, issue/evidence templates and verified cutover instructions |
+| [`github/`](github) | Safe merged-branch cleanup and CI efficiency policy, generic validation starter and docs classifier |
 | [`docker/`](docker) | Optional container publishing workflow, registry config, CI starter and deterministic tag helper |
 | [`templates/`](templates) | Project docs, README, CHANGELOG, PR template, editor settings and the commit hook |
 | [`languages/`](languages) | Style rules and formatter configs for each language |
 | [`tests/check-standards.sh`](tests/check-standards.sh) | Commit hook smoke tests (run with `sh tests/check-standards.sh`) |
+| [`tests/check-ci-classifier.py`](tests/check-ci-classifier.py) | Docs classifier regression tests (run with `python3 -B tests/check-ci-classifier.py`) |
+| [`tests/check-branch-cleanup.py`](tests/check-branch-cleanup.py) | Cleanup workflow guard and Git lease tests (run with `python3 -B tests/check-branch-cleanup.py`) |
 | [`tests/check-docker-tags.py`](tests/check-docker-tags.py) | Container version/tag helper tests (run with `python3 -B tests/check-docker-tags.py`) |
+| [`tests/check-modular-standards.cjs`](tests/check-modular-standards.cjs) | Routing, command layout, and handoff lifecycle tests (run with `node --test tests/check-modular-standards.cjs`) |
 | [`VERSION`](VERSION) · [`CHANGELOG.md`](CHANGELOG.md) | The current version of these standards, and what changed in each |
 
 ## Defaults worth checking

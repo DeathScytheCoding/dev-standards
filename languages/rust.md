@@ -1,8 +1,8 @@
 # Rust
 
-## Rules for AGENTS.md
+## Rules for agents
 
-Copy this section into the project's `language-style` section under a `### Rust` heading.
+Copy the rules below into the project's `docs/dev-standards/rules/language.md` under a `### Rust` heading.
 
 - **Exception to the brace rule:** Rust is formatted with the stable `rustfmt`, which cannot put braces on their own line.
   Opening braces stay on the same line, and `else` stays on the closing brace's line, exactly as `cargo fmt` writes them.
