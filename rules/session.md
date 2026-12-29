@@ -21,7 +21,7 @@ For Markdown projects:
 
 1. Read AGENTS.md, then `docs/HANDOFF.md`, `docs/LESSONS.md`, `docs/KNOWN_ISSUES.md`, `docs/scrum/KANBAN.md`
    and the newest file in `docs/scrum/sprints/`. Read the parts of `docs/SPEC.md` and `docs/scrum/BACKLOG.md` that the current work touches.
-2. Run `git fetch --all --tags` and `git status`. Do not start work with uncommitted changes you did not make; ask the user about them.
+2. Run `git fetch --all --tags --prune` and `git status`. Do not start work with uncommitted changes you did not make; ask the user about them.
 3. Run the **release tagging check** (read releases.md → "Releases and tags").
 4. Work out where the project is in the scrum cycle from the newest sprint file's `Status` and the handoff, and continue from there.
    If the status is `Planned`, the plan is waiting for approval: do not start work.

@@ -21,6 +21,27 @@ integration diff against development; review promotion against main. Otherwise u
 - Task branch types are the same as commit types: `feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `build`, `ci`, `chore`.
 - A task branch never lives inside the sprint or delivery name (`sprint/07-login/feat-x` is not allowed).
 
+### Merged branch cleanup
+
+Use the approved cleanup mechanism in `docs/DECISIONS.md` after verifying the PR merged
+into the approved target. Only temporary remote sprint/delivery branches are eligible.
+Retain main, the default branch, development (including after promotion), and other approved
+long-lived branches. Keep unmerged work, fork branches, tags, branches with additional commits
+and branches used by open dependent PRs. Use native GitHub cleanup with verified retained-branch
+protection or the approved scoped workflow. Report failed or unavailable cleanup and retain
+the branch. Do not sweep older branches or reuse a merged working branch name. Fetch with
+pruning on the next session and remove local branches only after confirming the merge and that
+no local-only work remains.
+
+### Local CI before pushes and PR updates
+
+Before pushing or opening/updating a PR, run the applicable local checks against the actual
+changes. Use the check entry point in `docs/CI.md` where available, or Commands in AGENTS.md.
+Verified docs-only changes need approved docs checks. Code, mixed and uncertain changes need
+full checks. Keep known failures local and reproduce CI failures before pushing a fix.
+Record hosted-only checks and obtain approval for the smallest necessary remote diagnostic.
+CI still verifies the PR and required platforms.
+
 ## Commits
 
 Format (the scope is optional):

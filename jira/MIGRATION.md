@@ -21,10 +21,41 @@ temporary bookkeeping is not product backlog; retain it as evidence, not as a ne
 - Confirm a Jira site/project/board, methodology, configuration and permissions per WORKFLOW.md.
   Test read and required operation capabilities in an authorized test project or approved pilot;
   do not create disposable issues/sprints/versions in a live project without approval.
-- Show the dry-run inventory, mapping, status counts, versions, ambiguous items, intended file
+- Show the dry-run inventory, mapping (including the proposed epic structure below), status counts,
+  versions, ambiguous items, intended file
   changes and rollback/cutover plan. Get user approval before creating or editing Jira records.
   Freeze planning edits in the identified legacy sources during migration; record source commit
   and source lists. Avoid overwriting unrelated concurrent edits.
+
+### Plan meaningful epics
+
+Before importing, review the complete deduplicated backlog against the specification, roadmap,
+existing Jira epics and existing parent relationships. Propose epics around a coherent product
+outcome, capability or substantial technical initiative that benefits from tracking several pieces
+of implementation work together, regardless of whether they span sprints or releases.
+
+- Reuse a matching existing epic and preserve valid source epic membership. Propose a change to an
+  existing relationship only if the evidence supports it; never silently reparent existing work.
+- A newly inferred epic must have at least two distinct, independently useful backlog issues that
+  contribute to the same outcome. Subtasks of one issue, duplicates, or artificially splitting one
+  item do not qualify. Name the epic for the outcome, with a short rationale, scope and success
+  criteria grounded in the source requirements, not just a generic category, issue type or sprint.
+  Do not invent scope, child work or estimates to fill an epic. Existing legitimate epics are
+  preserved even if only one child remains or completed work is already archived.
+- Standalone improvements, isolated bugs, and unrelated tasks may stay unassigned; never create
+  a catch-all epic or force every issue into one. Zero new epics is a valid result if no related
+  group exists. Do not force work into an ill-fitting epic because it shares a component or release.
+- In the approval dry run, show each proposed or reused epic, its outcome and rationale, existing
+  key or stable proposed ID, candidate child source IDs/titles, and unassigned items. Flag ambiguous
+  membership, overlapping epics and any proposed reparenting for the user's decision. Verify the
+  destination supports creating Epic issues and setting/reading the real epic-parent relationship
+  for applicable issue types when the plan needs it; discover the actual project fields and legal
+  hierarchy, not a guessed field ID or a generic issue link as a substitute. Missing required
+  capability blocks approved epic migration until resolved with the user.
+
+Example: three related issues for login, session expiry and account recovery could form an
+"Account access" epic if the requirements share that outcome. An unrelated typo fix can remain
+unassigned. A single export bug does not justify its own epic.
 
 ## 2. Import and verify
 
@@ -32,6 +63,15 @@ temporary bookkeeping is not product backlog; retain it as evidence, not as a ne
   status, parent/dependency relationships, decisions and evidence links. Use actual Jira keys
   for future references, keeping legacy IDs searchable. For raw ideas without IDs, assign a stable
   source identity based on the frozen source path/record; preserve the exact original text.
+- Import or resolve approved epics before their children. For each newly inferred epic, use a
+  stable migration identity based on the source repository and the approved epic mapping ID
+  (not its editable title or child count); record and reuse the real Jira key on retry. Create
+  with the actual Epic type and the approved outcome/scope/criteria. Assign approved children
+  through Jira's verified epic-parent relationship, preserving subtask parentage and separate
+  dependency links. Unassigned items stay unassigned. Do not replicate an epic as a Task or add
+  story points for the epic on top of its children. Preserve issue-level status, rank, estimates,
+  fix versions and evidence; derive the epic's state from its actual work and approved mapping,
+  never mark it Done just because the records were imported.
 - For each item use a stable migration identity (source repository + legacy ID or stable raw
   record ID). Store it as a Jira migration label plus full identity in description/custom field.
   Record the resulting issue key and source identity in a local migration manifest. Search by
@@ -50,7 +90,11 @@ temporary bookkeeping is not product backlog; retain it as evidence, not as a ne
   versions stay unreleased. Do not create or change Git tags as part of the import.
 - Re-read the Jira results with pagination: compare source/target counts, one mapping per
   source record, content, criteria, priority, status, estimates, links, dependencies, versions
-  and unresolved checks; reconcile collisions and duplicates. Record omissions and why,
+  and unresolved checks. Report imported source items separately from newly inferred epic
+  containers, reused epic keys and existing epic records so counts remain reconcilable. Re-read
+  each approved epic and child's actual parent relationship, verify the approved membership,
+  confirm unassigned items remain unassigned and no new single-item/catch-all epics were created.
+  Reconcile collisions and duplicates. Record omissions and why,
   including any historical data retained only in the archive. A missing required field,
   failed capability check, conflicting record or incomplete import blocks cutover. Share the
   resulting reconciliation and obtain approval before removing active files.
@@ -58,7 +102,8 @@ temporary bookkeeping is not product backlog; retain it as evidence, not as a ne
 ## 3. Cutover, never a dual backlog
 
 Use the approved migration branch, not main or development. Save the frozen source commit, source files, migration
-identity-to-Jira-key mapping, verification totals, exceptions, release mapping, date and approval
+identity-to-Jira-key mapping, approved epic mapping (epic keys, child source IDs/Jira keys, retained
+unassigned items and exceptions), verification totals, exceptions, release mapping, date and approval
 decision in a dated `docs/jira/MIGRATION.md` record. It is a one-time audit, not a live list.
 Before changing files check the sources have not changed since the frozen inventory.
 

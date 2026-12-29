@@ -68,7 +68,8 @@ Ask everything in one message, and wait for the answers. Show what you found in 
 9. Any ideas they want in the backlog straight away.
 10. Planning backend: keep the existing Markdown Scrum workflow, or enable Jira with Scrum or Kanban.
     For Jira, survey and dry-run the import using `<standards>/jira/MIGRATION.md`.
-    Confirm site, project, board, mappings/capabilities and exact removal/archival plan; wait for approval.
+    Confirm site, project, board, mappings/capabilities, proposed meaningful epics with their child
+    source items and unassigned work, and exact removal/archival plan; wait for approval.
     Do not modify Jira, remove files, or enable the integration before these gates.
 11. Docker: if applicable, ask whether to enable registry publishing (or retain existing settings).
     If opted in, inventory existing development/main branches, Dockerfile, CI, image tags/digests
@@ -77,6 +78,14 @@ Ask everything in one message, and wait for the answers. Show what you found in 
     branch or enable publishing during unapproved migration.
 12. Which command layouts to install: Claude Code, Codex, Other, or multiple. For Other, confirm the
     repository-relative path. Include any existing command or hook conflicts and the project-handoff setup in the plan.
+
+13. For GitHub, follow `<standards>/github/BRANCH_CLEANUP.md`: inventory branch retention, open PRs,
+    current cleanup settings and permissions; confirm the retained branches and proposed mechanism.
+    Include any necessary workflow or settings in the approved migration. Do not delete existing branches.
+
+14. For GitHub, audit workflow failures, runner durations/cost, duplicate events, concurrency,
+    caching, required checks and platform-specific work using `<standards>/github/CI.md`.
+    Propose a local pre-push gate and efficient CI setup for approval without dropping coverage.
 
 ## 4. Create past tags (if approved)
 
@@ -113,8 +122,8 @@ do not start using Jira as the live backend before the verified cutover PR is me
    | README layout | `docs` | rewrite `README.md` into the dev-standards layout, keeping all its real content |
    | Changelog | `docs` | create `CHANGELOG.md`; add a section for each tagged version found, with what can be learned from tags, releases and commits; write `Earlier changes were not recorded.` where history is missing |
 
-   If Jira is approved, include a further `chore` item: Jira cutover (migration inventory, verified import,
-   evidence preservation and active planning file removal). Stage the mapping without treating the
+   If Jira is approved, include a further `chore` item: Jira cutover (migration inventory, proposed
+   epic grouping, verified import and parent membership, evidence preservation and active planning file removal). Stage the mapping without treating the
    migration's own temporary bookkeeping as product backlog. Keep the migration review as evidence,
    not as a fake active Jira sprint.
 
@@ -199,6 +208,16 @@ including retirement of the temporary managed Scrum rule. Review the final diff 
 the Jira handoff/PR template with the migration audit and historical evidence links. Do not run
 the Markdown checkpoint or recreate a planning file after the cutover commit. No actual Jira
 planning starts until the user merges; suspend on failure and keep the old backend authoritative.
+
+Include the approved branch cleanup mechanism in the migration; install the scoped workflow only
+if native cleanup cannot be safely used. Activate and verify after the migration PR is merged and
+retained branches are protected, including development for a new registry profile. Record the
+mechanism, retained branches, verification and any pending admin steps in `docs/DECISIONS.md`.
+
+Include approved CI efficiency changes in the migration. Follow `<standards>/github/CI.md`,
+implement and test the actual local/CI commands and workflow behavior, preserve required checks,
+release semantics and platform coverage, and record the baseline and follow-up verification in
+`docs/CI.md` and `docs/DECISIONS.md`. Do not blindly replace working workflows.
 
 Extra rules for this sprint:
 

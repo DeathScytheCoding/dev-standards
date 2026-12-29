@@ -42,7 +42,7 @@ Read this file first. Before taking an action listed below, read the matching lo
 | Capture, triage, plan or execute delivery work | For Markdown, [Scrum rules](docs/dev-standards/rules/scrum.md). For Jira, `docs/jira/WORKFLOW.md` and `docs/jira/CONFIG.yml`. Use only the configured planning backend. |
 | Change code or documentation | [Engineering rules](docs/dev-standards/rules/engineering.md) and [this project's language rules](docs/dev-standards/rules/language.md) |
 | Verify acceptance or review delivery work | [Shared Definition of Done](docs/dev-standards/rules/delivery-review.md), engineering rules and the review procedure for the configured backend |
-| Create a branch, commit or squash merge | [Git rules](docs/dev-standards/rules/git.md) |
+| Create or clean up a branch, commit, squash merge or push | [Git rules](docs/dev-standards/rules/git.md) |
 | Prepare or open a pull request | [Pull request rules](docs/dev-standards/rules/pull-requests.md) and Git rules |
 | Decide a version bump, tag or finalize a release | [Release rules](docs/dev-standards/rules/releases.md) |
 | Run a named command | [Project command files](docs/dev-standards/commands/) and the rules that command names |

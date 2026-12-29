@@ -24,8 +24,13 @@ opt-in as separately requested changes. Keep current command layouts and handoff
 an install with no layouts, ask the user to choose Claude Code, Codex, Other, or multiple. Include the custom
 project-relative path and any conflicting command or hook entries in the plan.
 To enable Jira, first read `<standards>/jira/WORKFLOW.md` and `<standards>/jira/MIGRATION.md`;
-include the dry-run survey, connector checks, mapping, import and exact removal/archival plan.
+include the dry-run survey, connector checks, proposed epic grouping and unassigned work, mapping,
+import and exact removal/archival plan.
 Wait for all active delivery or unmerged PR work to finish before starting a backend cutover.
+For a project already using Jira, an upgrade can include an owner-approved review of previously
+imported backlog work for missing meaningful epics: use current Jira records, reuse existing epics,
+propose child membership and unassigned items, then verify the approved changes. Do not re-import
+issues, restore legacy Markdown planning files, or automatically reparent existing work.
 
 If a sprint or delivery is in progress, finish it first, or ask the user whether to add the
 upgrade as an item to that delivery (except a backend switch). Otherwise plan the upgrade as follows:
@@ -40,6 +45,12 @@ For a new registry opt-in, use the existing integration base and prior workflow 
 itself; do not publish during setup. Audit any existing branches, image/version history and CI;
 include the configured Docker profile, branch protections and tested CI in the plan.
 For an already enabled container profile, use development as the upgrade integration base.
+For upgrades crossing v1.5.0, follow `<standards>/github/BRANCH_CLEANUP.md`: audit the existing
+branches, open PRs, deletion settings and protection, confirm retained branches and propose safe
+native cleanup or the scoped fallback. Include the mechanism and any required admin steps in the plan.
+For upgrades crossing v1.5.0, also audit GitHub CI using `<standards>/github/CI.md`: local check
+parity, duplicated runs, cancellation, safe docs-only skipping, caching, platform coverage and
+required check/registry protections. Propose the changes and measured baseline for approval.
 In the plan list every change the project will see. A Jira cutover uses the existing backend for
 the upgrade itself and must include the approved cutover steps before any Jira writes or cleanup.
 Stop and wait for approval before implementation. An existing project on the current version can
@@ -94,6 +105,16 @@ backlog IDs, unresolved approvals, Jira mappings, Docker configuration, and exis
    verified change. Keep the product version and tag history. A repeat request for this installed version
    should report current and leave the project unchanged. Resume or reconcile a partial upgrade before
    attempting a new one.
+
+For branch cleanup, install/adapt the fallback workflow only if needed and approved; retain existing
+safe native configuration. Activate and verify the chosen mechanism after the upgrade PR is merged
+and retained branches are protected. Record the result and pending steps in `docs/DECISIONS.md`.
+Never delete old branches as part of the upgrade.
+
+Apply the approved CI efficiency improvements to existing workflows rather than installing a
+second equivalent workflow. Implement local checks, adapt docs/CI.md, verify triggers and required
+checks, record measurements and pending verification. Keep container publication concurrency and
+version gates intact, and preserve necessary Windows/macOS coverage.
 
 Then review, retro and hand off as usual. Upgrades normally make no release; an already enabled container profile publishes a prerelease after integration merge, but makes no stable release until promotion.
 

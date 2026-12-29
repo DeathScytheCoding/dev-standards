@@ -72,8 +72,17 @@ See [Jira workflow](jira/WORKFLOW.md) and [migration/cutover](jira/MIGRATION.md)
 
 Jira is the exclusive source of truth for live planning when enabled. Existing projects are not
 automatically switched. After a verified import and user-approved cutover PR, remove the active
-Markdown planning files, keeping Git history and historical sprint evidence. No dual backlog
+Markdown planning files, keeping Git history and historical sprint evidence. During migration the
+agent proposes meaningful epics, assigns related backlog issues after approval, and leaves
+standalone work unassigned rather than creating one-item or catch-all epics. No dual backlog
 or automatic Markdown fallback if the connector is down.
+
+### Efficient GitHub CI
+
+Agents run applicable local checks before pushing. PR validation runs once per revision,
+cancels outdated PR runs, uses locked dependency caches and skips expensive checks only for
+verified documentation-only changes. Linux is the default; retain platform-specific coverage
+where needed. See [CI efficiency](github/CI.md). Publishing remains separate from cancelable checks.
 
 ### Registry-publishing Docker applications
 
@@ -238,6 +247,11 @@ flowchart TD
 | `feat/login-page` (local only, Markdown) | the sprint branch | the sprint branch | squash merge by the agent |
 | `feat/CAT-42-login-page` (local only, Jira) | sprint/delivery branch | sprint/delivery branch | squash merge by the agent |
 
+Merged temporary working branches are automatically cleaned up after PR merges. `main`,
+`development` (if used), the default branch and other retained long-lived branches are never
+removed. Setup, migration and upgrades prefer GitHub's native setting with verified protection;
+if unsafe or unavailable, an approved scoped workflow is available. See [branch cleanup](github/BRANCH_CLEANUP.md).
+
 </details>
 
 <details>
@@ -340,10 +354,13 @@ Formatter and linter configs in each project enforce it.
 | [`handoff/`](handoff) | Handoff skill and the local lifecycle hook adapter |
 | [`scrum/`](scrum) | Markdown templates for ideas, the backlog, the Kanban board and sprint files |
 | [`jira/`](jira) | Jira workflow, setup mappings, issue/evidence templates and verified cutover instructions |
+| [`github/`](github) | Safe merged-branch cleanup and CI efficiency policy, generic validation starter and docs classifier |
 | [`docker/`](docker) | Optional container publishing workflow, registry config, CI starter and deterministic tag helper |
 | [`templates/`](templates) | Project docs, README, CHANGELOG, PR template, editor settings and the commit hook |
 | [`languages/`](languages) | Style rules and formatter configs for each language |
 | [`tests/check-standards.sh`](tests/check-standards.sh) | Commit hook smoke tests (run with `sh tests/check-standards.sh`) |
+| [`tests/check-ci-classifier.py`](tests/check-ci-classifier.py) | Docs classifier regression tests (run with `python3 -B tests/check-ci-classifier.py`) |
+| [`tests/check-branch-cleanup.py`](tests/check-branch-cleanup.py) | Cleanup workflow guard and Git lease tests (run with `python3 -B tests/check-branch-cleanup.py`) |
 | [`tests/check-docker-tags.py`](tests/check-docker-tags.py) | Container version/tag helper tests (run with `python3 -B tests/check-docker-tags.py`) |
 | [`tests/check-modular-standards.cjs`](tests/check-modular-standards.cjs) | Routing, command layout, and handoff lifecycle tests (run with `node --test tests/check-modular-standards.cjs`) |
 | [`VERSION`](VERSION) · [`CHANGELOG.md`](CHANGELOG.md) | The current version of these standards, and what changed in each |

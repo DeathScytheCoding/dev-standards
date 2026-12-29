@@ -48,6 +48,8 @@ or raw authentication responses. Use the agent's credential store or environment
 Validate capabilities at setup and session start; plan for:
 - Search/read by issue key and project-scoped JQL, including pagination.
 - Create/update issues, link related work, comment, read legal transitions and transition issues.
+  When epics are used, discover the actual Epic type and supported parent relationship fields;
+  verify creating/reusing epics and assigning/reading their eligible child issues.
 - Read board configuration and rank issues. For Scrum, list/create/start/complete sprints and move
   issues into or out of them. Resolve sprint ID and field IDs from the configured board.
 - List/create/update project versions and assign fix versions, verify release state.
@@ -67,7 +69,7 @@ resources under /rest/agile/1.0 (or the current supported API), and version reso
 permissions before writing. Do not assume generic execute tools allow a particular endpoint.
 
 At each working session start read AGENTS.md, CONFIG.yml, this file, the issue templates, HANDOFF.md,
-LESSONS.md, KNOWN_ISSUES.md and relevant spec/decisions/evidence. Confirm Git status/fetch. Check
+LESSONS.md, KNOWN_ISSUES.md and relevant spec/decisions/evidence. Check Git status and fetch with pruning. Check
 Jira access and scope, current board/sprint or batch, blockers, approved work, and latest issue details
 before acting. Reconcile pending updates and post-merge releases (section 7) before starting new work.
 Never act on a stale cached issue if Jira can be read.
@@ -91,6 +93,13 @@ technical debt as Proposed. For a duplicate, link the existing issue and add new
 If an idea changes the specification, propose a spec change and decision in Git; the spec remains
 authoritative. Preserve the ID of every requirement, old item and decision. Use actual Jira keys for
 new work and TODO references.
+
+Organize related work into outcome-based epics where there are multiple distinct implementation
+issues supporting a coherent initiative. Reuse existing epics when suitable; standalone work can
+remain unassigned. Do not create one-item or catch-all epics, invent child work, or double-count
+epic estimates. During migration, approve the proposed epic mapping and verify actual Jira parent
+relationships as described in the standards' `jira/MIGRATION.md`. In routine planning, propose
+new epics and changes to membership for approval with the backlog; never silently reorganize work.
 
 Definition of Ready: clear outcome; type, priority and spec references; observable acceptance criteria;
 dependencies and risks; estimate 1–8 points in Scrum (split 13+ or investigate TBD), and no major open

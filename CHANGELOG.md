@@ -12,6 +12,14 @@ All changes to dev-standards. Each version lists the files that changed, so `UPG
 - added version-first setup routing and an install inventory for approved, repeatable upgrades
 - documented brainstorming before Scrum intake and using fresh sessions with project handoff
 - files: `INSTALL.md`, `setup.cjs`, `rules/`, `commands/`, `handoff/`, `AGENTS.template.md`, `README.md`, `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `languages/`, `jira/WORKFLOW.md`, `scrum/SPRINT.template.md`, `templates/HANDOFF.template.md`, `tests/check-modular-standards.cjs`
+- automatic cleanup for merged sprint/delivery branches on GitHub; retain main, development, the default branch and approved long-lived branches
+- native GitHub deletion with verified protection preferred; optional scoped, lease-checked Actions fallback when native cleanup cannot be safely enabled
+- branch inventory, approval, verification and follow-up during bootstrap, migration and upgrade; no retrospective branch sweeps
+- Jira migration now proposes meaningful multi-issue epics, reuses matching epics, leaves standalone items unassigned, and verifies approved Jira parent relationships without double-counting work; includes a reviewed epic-grouping option for already migrated Jira backlogs
+- files: `jira/MIGRATION.md`, `jira/WORKFLOW.md`, `jira/ISSUE_TEMPLATES.md`
+- CI efficiency: local checks before pushes, PR-only validation and cancellation, conservative docs-only classification, locked caches, Linux-first platform coverage, measurement and release-safe concurrency
+- files: `github/CI.md`, `github/CI.template.yml`, `github/classify-changes.py`, `tests/check-ci-classifier.py` (new); `rules/git.md` (local CI gate), `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `README.md`, `docker/CI.template.yml`, `docker/WORKFLOW.md`
+- files: `github/BRANCH_CLEANUP.md`, `github/cleanup-merged-branches.template.yml`, `tests/check-branch-cleanup.py` (new); `rules/git.md` (merged branch cleanup), `BOOTSTRAP.md`, `MIGRATE.md`, `UPGRADE.md`, `README.md`, `docker/WORKFLOW.md`
 
 ## [1.4.1] - 2026-12-26
 
